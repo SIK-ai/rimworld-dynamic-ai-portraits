@@ -1278,7 +1278,7 @@ namespace AIPortraits
             Rect header = new Rect(inRect.x, inRect.y, inRect.width, HeaderH);
             Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.MiddleLeft;
             GUI.color = new Color(0.9f, 0.85f, 1f);
-            Widgets.Label(header, "  \ud83c\udfac  " + pawn.LabelShortCap + "  \u2014  Gallery  (" + entries.Count + ")");
+            Widgets.Label(header, "AIPortraits.GalleryTitle".Translate(pawn.LabelShortCap, entries.Count));
             GUI.color = Color.white;
             Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
 
@@ -1289,9 +1289,9 @@ namespace AIPortraits
             Rect btnFolder  = new Rect(footer.x + fBtnW + 6f, footer.y + 3f, fBtnW, footer.height - 6f);
             Rect btnStop    = new Rect(footer.xMax - fBtnW, footer.y + 3f, fBtnW, footer.height - 6f);
 
-            if (Widgets.ButtonText(btnRefresh, "\u21bb Refresh")) RefreshEntries();
-            if (Widgets.ButtonText(btnFolder,  "\ud83d\udcc1 Open Folder")) CacheManager.OpenPortraitFolder(pawn);
-            if (!string.IsNullOrEmpty(playingVideoPath) && Widgets.ButtonText(btnStop, "\u23f9 Stop Video")) StopGalleryVideo();
+            if (Widgets.ButtonText(btnRefresh, "AIPortraits.Refresh".Translate())) RefreshEntries();
+            if (Widgets.ButtonText(btnFolder, "AIPortraits.OpenFolder".Translate())) CacheManager.OpenPortraitFolder(pawn);
+            if (!string.IsNullOrEmpty(playingVideoPath) && Widgets.ButtonText(btnStop, "AIPortraits.StopVideo".Translate())) StopGalleryVideo();
 
             // Scroll area
             Rect scrollOuter = new Rect(inRect.x, inRect.y + HeaderH + 4f, inRect.width,
@@ -1300,7 +1300,7 @@ namespace AIPortraits
             if (entries.Count == 0)
             {
                 Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.55f, 0.55f, 0.55f);
-                Widgets.Label(scrollOuter, "No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.");
+                Widgets.Label(scrollOuter, "AIPortraits.NoSavedPortraits".Translate());
                 GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
                 return;
             }
@@ -1365,13 +1365,13 @@ namespace AIPortraits
                     Widgets.DrawBoxSolid(imgArea, new Color(0.04f, 0.04f, 0.09f, 1f));
                     Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.MiddleCenter;
                     GUI.color = new Color(0.45f, 0.65f, 1f, 0.9f);
-                    Widgets.Label(imgArea, "\ud83c\udfac\n\u25b6 Play");
+                    Widgets.Label(imgArea, "AIPortraits.PlayVideo".Translate());
                     GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
                 }
 
                 Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
                 GUI.color = new Color(0.5f, 0.8f, 1f);
-                Widgets.Label(labelArea, "VIDEO");
+                Widgets.Label(labelArea, "AIPortraits.VideoLabel".Translate());
                 GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
             }
             else
@@ -1401,7 +1401,7 @@ namespace AIPortraits
 
                 Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
                 GUI.color = new Color(0.55f, 0.9f, 0.55f);
-                Widgets.Label(labelArea, "IMAGE");
+                Widgets.Label(labelArea, "AIPortraits.ImageLabel".Translate());
                 GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
             }
 
