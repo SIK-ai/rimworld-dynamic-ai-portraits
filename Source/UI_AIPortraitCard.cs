@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Video;
 using Verse;
 using RimWorld;
+using Verse.Sound;
 
 namespace AIPortraits
 {
@@ -955,35 +956,37 @@ namespace AIPortraits
         private static void DrawStyleButton(Rect btn, string label, PortraitStyle style, string tooltip)
         {
             bool isActive  = AIPortraitsMod.settings.portraitStyle == style;
-            bool isHovered = Mouse.IsOver(btn);
 
             Color bgColor = isActive
                 ? new Color(0.2f, 0.55f, 0.8f, 0.85f)
                 : new Color(0.15f, 0.15f, 0.15f, 0.7f);
 
-            // Hover brightness boost (originally proposed by Jules-bot palette/add-hover-states)
-            if (isHovered)
-            {
-                bgColor.r += 0.1f;
-                bgColor.g += 0.1f;
-                bgColor.b += 0.1f;
-            }
-
             Widgets.DrawBoxSolid(btn, bgColor);
             GUI.color = new Color(1f, 1f, 1f, 0.15f); Widgets.DrawBox(btn, 1); GUI.color = Color.white;
 
-            Text.Font = GameFont.Tiny;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = isActive ? Color.white : new Color(0.75f, 0.75f, 0.75f);
-            Widgets.Label(btn, label);
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
-            Text.Font = GameFont.Small;
+            Widgets.DrawHighlightIfMouseover(btn);
+
+            GameFont oldFont = Text.Font;
+            TextAnchor oldAnchor = Text.Anchor;
+            try
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = isActive ? Color.white : new Color(0.75f, 0.75f, 0.75f);
+                Widgets.Label(btn, label);
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                Text.Font = oldFont;
+                Text.Anchor = oldAnchor;
+            }
 
             TooltipHandler.TipRegion(btn, tooltip);
 
             if (Widgets.ButtonInvisible(btn))
             {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
                 AIPortraitsMod.settings.portraitStyle = style;
                 AIPortraitsMod.Instance.WriteSettings();
             }
@@ -1008,6 +1011,7 @@ namespace AIPortraits
             DrawButton(btnNew, newLabel, newColor, newTooltip);
             if (Widgets.ButtonInvisible(btnNew))
             {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
                 if (videoModeNew)
                 {
                     byte[] imgBytes = AIPortraitsManager.GetActivePortraitBytes(pawn);
@@ -1026,6 +1030,7 @@ namespace AIPortraits
             DrawButton(btnSave, "💾 Save", new Color(0.2f, 0.45f, 0.6f), "Save the current portrait permanently to your Documents folder.");
             if (Widgets.ButtonInvisible(btnSave))
             {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
                 string path = AIPortraitsManager.SaveCurrentPortrait(pawn);
                 if (path != null)
                 {
@@ -1041,32 +1046,44 @@ namespace AIPortraits
             DrawButton(btnFolder, "🎬 Gallery", new Color(0.35f, 0.28f, 0.5f), "Browse saved portraits and videos for this pawn.");
             if (Widgets.ButtonInvisible(btnFolder))
             {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
                 Find.WindowStack.Add(new Dialog_PawnGallery(pawn));
             }
         }
 
         private static void DrawButton(Rect rect, string label, Color bgColor, string tooltip)
         {
-            // Hover brightness boost (Jules-bot palette/add-hover-states)
-            if (Mouse.IsOver(rect))
-            {
-                bgColor.r += 0.1f;
-                bgColor.g += 0.1f;
-                bgColor.b += 0.1f;
-            }
             Widgets.DrawBoxSolid(rect, bgColor);
             GUI.color = new Color(1f, 1f, 1f, 0.15f); Widgets.DrawBox(rect, 1); GUI.color = Color.white;
-            Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(rect, label);
-            Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            Widgets.DrawHighlightIfMouseover(rect);
+            GameFont oldFont = Text.Font;
+            TextAnchor oldAnchor = Text.Anchor;
+            try
+            {
+                Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(rect, label);
+            }
+            finally
+            {
+                Text.Font = oldFont; Text.Anchor = oldAnchor;
+            }
             TooltipHandler.TipRegion(rect, tooltip);
         }
 
         private static void DrawCenteredLabel(Rect rect, string text, GameFont font, Color color)
         {
-            Text.Font = font; Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = color; Widgets.Label(rect, text); GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            GameFont oldFont = Text.Font;
+            TextAnchor oldAnchor = Text.Anchor;
+            try
+            {
+                Text.Font = font; Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = color; Widgets.Label(rect, text);
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                Text.Font = oldFont; Text.Anchor = oldAnchor;
+            }
         }
     }
 
@@ -1299,9 +1316,16 @@ namespace AIPortraits
 
             if (entries.Count == 0)
             {
-                Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.55f, 0.55f, 0.55f);
-                Widgets.Label(scrollOuter, "No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.");
-                GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
+                TextAnchor oldAnchor = Text.Anchor;
+                try
+                {
+                    Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.55f, 0.55f, 0.55f);
+                    Widgets.Label(scrollOuter, "No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.");
+                }
+                finally
+                {
+                    GUI.color = Color.white; Text.Anchor = oldAnchor;
+                }
                 return;
             }
 
@@ -1390,19 +1414,27 @@ namespace AIPortraits
                     entries[idx] = e;
                 }
 
-                if (e.thumb != null)
-                    GUI.DrawTexture(imgArea, e.thumb, ScaleMode.ScaleAndCrop);
-                else
+                GameFont oldFont = Text.Font;
+                TextAnchor oldAnchor = Text.Anchor;
+                try
                 {
-                    Widgets.DrawBoxSolid(imgArea, new Color(0.06f, 0.06f, 0.06f));
-                    Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.3f, 0.3f, 0.3f);
-                    Widgets.Label(imgArea, "?"); GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
-                }
+                    if (e.thumb != null)
+                        GUI.DrawTexture(imgArea, e.thumb, ScaleMode.ScaleAndCrop);
+                    else
+                    {
+                        Widgets.DrawBoxSolid(imgArea, new Color(0.06f, 0.06f, 0.06f));
+                        Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.3f, 0.3f, 0.3f);
+                        Widgets.Label(imgArea, "?");
+                    }
 
-                Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
-                GUI.color = new Color(0.55f, 0.9f, 0.55f);
-                Widgets.Label(labelArea, "IMAGE");
-                GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+                    Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
+                    GUI.color = new Color(0.55f, 0.9f, 0.55f);
+                    Widgets.Label(labelArea, "IMAGE");
+                }
+                finally
+                {
+                    GUI.color = Color.white; Text.Font = oldFont; Text.Anchor = oldAnchor;
+                }
             }
 
             // Hover + tooltip
@@ -1415,6 +1447,7 @@ namespace AIPortraits
             // Click
             if (Widgets.ButtonInvisible(tile))
             {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
                 if (e.isVideo)
                     PlayGalleryVideo(e.path);
                 else if (e.thumb != null)
