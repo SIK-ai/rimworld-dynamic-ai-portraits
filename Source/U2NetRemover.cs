@@ -85,9 +85,9 @@ namespace AIPortraits
         {
             try
             {
-                if (AIPortraitsMod.Instance != null && AIPortraitsMod.Instance.Content != null)
+                if (AIPortraitsMod.instance != null && AIPortraitsMod.instance.Content != null)
                 {
-                    string p = Path.Combine(Path.Combine(AIPortraitsMod.Instance.Content.RootDir, "Models"), "u2netp.onnx");
+                    string p = Path.Combine(Path.Combine(AIPortraitsMod.instance.Content.RootDir, "Models"), "u2netp.onnx");
                     if (File.Exists(p)) return p;
                 }
             }

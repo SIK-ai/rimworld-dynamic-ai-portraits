@@ -318,7 +318,7 @@ namespace AIPortraits
                 {
                     if (AIPortraitsMod.settings.pawnFraming == null) AIPortraitsMod.settings.pawnFraming = new System.Collections.Generic.Dictionary<string, string>();
                     AIPortraitsMod.settings.pawnFraming[pawn.ThingID] = framingName;
-                    AIPortraitsMod.Instance.WriteSettings();
+                    AIPortraitsMod.instance.WriteSettings();
                     SoundDefOf.Click.PlayOneShotOnCamera(null);
                     VideoPlaybackManager.StopPlayback();
                 }
@@ -427,11 +427,11 @@ namespace AIPortraits
             bool refp = AIPortraitsManager.GetRefPortrait(pawn, framing);
             System.Collections.Generic.List<FloatMenuOption> opts = new System.Collections.Generic.List<FloatMenuOption>();
             opts.Add(new FloatMenuOption((helm ? "✓ " : "✗ ") + "Exclude helmet / headgear", delegate {
-                AIPortraitsManager.SetExcludeHelmet(pawn, framing, !helm); AIPortraitsMod.Instance.WriteSettings(); }));
+                AIPortraitsManager.SetExcludeHelmet(pawn, framing, !helm); AIPortraitsMod.instance.WriteSettings(); }));
             opts.Add(new FloatMenuOption((gear ? "✓ " : "✗ ") + "Use gear reference sheet", delegate {
-                AIPortraitsManager.SetGearRef(pawn, framing, !gear); AIPortraitsMod.Instance.WriteSettings(); }));
+                AIPortraitsManager.SetGearRef(pawn, framing, !gear); AIPortraitsMod.instance.WriteSettings(); }));
             opts.Add(new FloatMenuOption((refp ? "✓ " : "✗ ") + "Reference portrait image (continuity)", delegate {
-                AIPortraitsManager.SetRefPortrait(pawn, framing, !refp); AIPortraitsMod.Instance.WriteSettings(); }));
+                AIPortraitsManager.SetRefPortrait(pawn, framing, !refp); AIPortraitsMod.instance.WriteSettings(); }));
             Find.WindowStack.Add(new FloatMenu(opts));
         }
 
@@ -472,7 +472,7 @@ namespace AIPortraits
                     // Per-framing toggle; enabling video MODE just switches THIS framing to
                     // "live" — it does NOT auto-generate. The user clicks ↻ to generate.
                     AIPortraitsManager.SetVideoMode(pawn, newState);
-                    AIPortraitsMod.Instance.WriteSettings();
+                    AIPortraitsMod.instance.WriteSettings();
                     SoundDefOf.Click.PlayOneShotOnCamera(null);
 
                     if (!newState)
