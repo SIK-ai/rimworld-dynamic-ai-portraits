@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+    <DynamicAIPortraits.AIPortraitGallery>—  Gallery  (</DynamicAIPortraits.AIPortraitGallery>
+    <DynamicAIPortraits.NoSavedPortraits>No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.</DynamicAIPortraits.NoSavedPortraits>
+    <DynamicAIPortraits.PlayVideo>&#x1F3AC;\n&#x25B6; Play</DynamicAIPortraits.PlayVideo>
+    <DynamicAIPortraits.LabelVideo>VIDEO</DynamicAIPortraits.LabelVideo>
+    <DynamicAIPortraits.LabelImage>IMAGE</DynamicAIPortraits.LabelImage>
+    <DynamicAIPortraits.ColonyStorybook>Colony Storybook</DynamicAIPortraits.ColonyStorybook>
+    <DynamicAIPortraits.MissingPanel>Missing Panel:</DynamicAIPortraits.MissingPanel>
+</LanguageData>

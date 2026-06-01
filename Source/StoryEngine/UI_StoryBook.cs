@@ -137,10 +137,19 @@ namespace AIPortraits.StoryEngine
             }
         }
 
+        private static string cachedColonyStorybookStr;
+        private static string cachedMissingPanelStr;
+
         public override void DoWindowContents(Rect inRect)
         {
+            if (cachedColonyStorybookStr == null)
+            {
+                cachedColonyStorybookStr = "DynamicAIPortraits.ColonyStorybook".Translate();
+                cachedMissingPanelStr = "DynamicAIPortraits.MissingPanel".Translate();
+            }
+
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), "Colony Storybook");
+            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), cachedColonyStorybookStr);
             Text.Font = GameFont.Small;
 
             Rect outRect = new Rect(inRect.x, inRect.y + 50f, inRect.width, inRect.height - 100f);
@@ -194,7 +203,7 @@ namespace AIPortraits.StoryEngine
                     {
                         Rect missingRect = new Rect(0f, currentY, elementWidth, 25f);
                         GUI.color = new Color(0.7f, 0.3f, 0.3f);
-                        Widgets.Label(missingRect, "[Missing Panel: " + Path.GetFileName(el.imagePath) + "]");
+                        Widgets.Label(missingRect, cachedMissingPanelStr + Path.GetFileName(el.imagePath) + "]");
                         GUI.color = Color.white;
                         currentY += 25f;
                     }
