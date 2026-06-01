@@ -1927,7 +1927,7 @@ namespace AIPortraits
                     if (lastActualFile != null) lastActualPrompt = File.ReadAllText(lastActualFile);
                 }
             }
-            catch (Exception) { }
+            catch (Exception) { if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Ignored exception."); }
 
             float rw = rightInner.width - 16f;
             float dataH = Text.CalcHeight(dataSheet, rw - 12f);
