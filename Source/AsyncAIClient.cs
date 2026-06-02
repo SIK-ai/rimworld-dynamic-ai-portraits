@@ -136,7 +136,7 @@ namespace AIPortraits
         /// Prefers the dedicated llmApiKey; falls back to apiKey when using GoogleImagen
         /// (same Google AI Studio key works for both Imagen and Gemini Flash).
         /// </summary>
-        private static string GetLLMApiKey(AIPortraitsSettings settings)
+        public static string GetLLMApiKey(AIPortraitsSettings settings)
         {
             if (!string.IsNullOrEmpty(settings.llmApiKey)) return settings.llmApiKey;
             if (!string.IsNullOrEmpty(settings.giApiKey))

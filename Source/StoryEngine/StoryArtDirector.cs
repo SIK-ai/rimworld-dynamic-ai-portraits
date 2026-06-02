@@ -63,25 +63,71 @@ namespace AIPortraits.StoryEngine
             int panelsStart = json.IndexOf("\"comic_panels\"");
             if (panelsStart == -1) return;
 
-            MatchCollection matches = Regex.Matches(json, @"\""scene_description\""\s*:\s*\""(.*?)\""", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-            
             int panelIndex = 1;
             string storyDir = Path.GetDirectoryName(storyFile);
-
-            foreach (Match match in matches)
+            
+            // Loop through all "scene_description" fields in the json string
+            int searchIdx = panelsStart;
+            string searchKey = "\"scene_description\"";
+            
+            while (true)
             {
-                if (match.Groups.Count > 1)
-                {
-                    string scene = match.Groups[1].Value.Replace("\\n", " ").Replace("\\\"", "\"");
-                    string fullPrompt = scene + ", comic book panel, graphic novel illustration, " + AIPortraitsMod.settings.manhwaStylePrompt;
+                int keyIdx = json.IndexOf(searchKey, searchIdx);
+                if (keyIdx == -1) break;
 
-                    // Queue the image generation
-                    string panelId = "Panel_" + panelIndex;
-                    Log.Message("[Story Engine] Queueing Panel: " + fullPrompt);
-                    
-                    // We don't have a state for the panel, so we pass a dummy or null state
-                    // The AsyncAIClient queueing handles the API call
-                    AsyncAIClient.QueueCustomGeneration(fullPrompt, AIPortraitsMod.settings, null, null, (tex, bytes, prompt, err) => 
+                searchIdx = keyIdx + searchKey.Length;
+
+                int colonIdx = json.IndexOf(':', keyIdx + searchKey.Length);
+                if (colonIdx == -1) continue;
+
+                int valueStart = json.IndexOf('"', colonIdx + 1);
+                if (valueStart == -1) continue;
+
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                bool escaped = false;
+                bool foundEnd = false;
+                for (int i = valueStart + 1; i < json.Length; i++)
+                {
+                    char c = json[i];
+                    if (escaped)
+                    {
+                        if (c == 'n') sb.Append('\n');
+                        else if (c == 't') sb.Append('\t');
+                        else if (c == 'r') sb.Append('\r');
+                        else if (c == 'b') sb.Append('\b');
+                        else if (c == 'f') sb.Append('\f');
+                        else sb.Append(c);
+                        escaped = false;
+                    }
+                    else if (c == '\\')
+                    {
+                        escaped = true;
+                    }
+                    else if (c == '"')
+                    {
+                        foundEnd = true;
+                        searchIdx = i + 1;
+                        break;
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                    }
+                }
+
+                if (!foundEnd) break;
+
+                string scene = sb.ToString().Replace("\n", " ");
+                string fullPrompt = scene + ", comic book panel, graphic novel illustration, " + AIPortraitsMod.settings.manhwaStylePrompt;
+
+                // Queue the image generation
+                string panelId = "Panel_" + panelIndex;
+                Log.Message("[Story Engine] Queueing Panel: " + fullPrompt);
+                
+                // We don't have a state for the panel, so we pass a dummy or null state
+                AsyncAIClient.QueueCustomGeneration(fullPrompt, AIPortraitsMod.settings, null, null, (tex, bytes, prompt, err) => 
+                {
+                    try
                     {
                         if (bytes != null && err == null)
                         {
@@ -91,21 +137,59 @@ namespace AIPortraits.StoryEngine
                             // Append to story file
                             File.AppendAllText(storyFile, string.Format("\n![{0}]({1})\n", panelId, Path.GetFileName(imgPath)));
                         }
-                    });
-                    panelIndex++;
-                }
+                    }
+                    finally
+                    {
+                        if (tex != null) UnityEngine.Object.Destroy(tex);
+                    }
+                });
+                panelIndex++;
             }
         }
 
         private static string ExtractJsonValue(string json, string key)
         {
-            string pattern = string.Format("\"{0}\"\\s*:\\s*\"(.*?)\"", key);
-            Match match = Regex.Match(json, pattern, RegexOptions.Singleline | RegexOptions.IgnoreCase);
-            if (match.Success && match.Groups.Count > 1)
+            if (string.IsNullOrEmpty(json)) return "";
+            string searchKey = "\"" + key + "\"";
+            int keyIdx = json.IndexOf(searchKey);
+            if (keyIdx == -1) return "";
+
+            int colonIdx = json.IndexOf(':', keyIdx + searchKey.Length);
+            if (colonIdx == -1) return "";
+
+            int valueStart = json.IndexOf('"', colonIdx + 1);
+            if (valueStart == -1) return "";
+
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            bool escaped = false;
+            for (int i = valueStart + 1; i < json.Length; i++)
             {
-                return match.Groups[1].Value.Replace("\\n", "\n").Replace("\\\"", "\"");
+                char c = json[i];
+                if (escaped)
+                {
+                    if (c == 'n') sb.Append('\n');
+                    else if (c == 't') sb.Append('\t');
+                    else if (c == 'r') sb.Append('\r');
+                    else if (c == 'b') sb.Append('\b');
+                    else if (c == 'f') sb.Append('\f');
+                    else sb.Append(c);
+                    escaped = false;
+                }
+                else if (c == '\\')
+                {
+                    escaped = true;
+                }
+                else if (c == '"')
+                {
+                    // End of string
+                    return sb.ToString();
+                }
+                else
+                {
+                    sb.Append(c);
+                }
             }
-            return "";
+            return sb.ToString();
         }
     }
 }

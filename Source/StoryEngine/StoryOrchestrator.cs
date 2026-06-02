@@ -11,6 +11,8 @@ namespace AIPortraits.StoryEngine
 
         public StoryOrchestrator(Game game)
         {
+            StoryLogTracker.Reset();
+            AIPortraits.AIPortraitsManager.ClearAllCaches();
         }
 
         public override void GameComponentTick()
@@ -72,7 +74,7 @@ Output a valid JSON object with the following schema:
             Log.Message("[Story Engine] Triggering LLM Story Generation for " + logs.Length + " chars of log.");
 
             // Use the LLM integration in AsyncAIClient
-            AsyncAIClient.QueueLLMPrompt(finalPrompt, AIPortraitsMod.settings.storyLlmModel, AIPortraitsMod.settings.llmApiKey, (response, err) =>
+            AsyncAIClient.QueueLLMPrompt(finalPrompt, AIPortraitsMod.settings.storyLlmModel, AsyncAIClient.GetLLMApiKey(AIPortraitsMod.settings), (response, err) =>
             {
                 if (!string.IsNullOrEmpty(err))
                 {

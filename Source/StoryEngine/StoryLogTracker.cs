@@ -22,6 +22,16 @@ namespace AIPortraits.StoryEngine
         private static HashSet<int> processedTaleIds = new HashSet<int>();
         private static bool initialized = false;
 
+        public static void Reset()
+        {
+            dailyLogBuffer.Clear();
+            rimLogLastLineRead = 0;
+            processedPlayLogIds.Clear();
+            processedBattleLogIds.Clear();
+            processedTaleIds.Clear();
+            initialized = false;
+        }
+
         public static void InitializeIfNecessary()
         {
             if (initialized) return;
@@ -72,6 +82,9 @@ namespace AIPortraits.StoryEngine
 
             if (Find.PlayLog != null)
             {
+                // Prune old entries to prevent memory leak
+                processedPlayLogIds.IntersectWith(Find.PlayLog.AllEntries);
+
                 foreach (var entry in Find.PlayLog.AllEntries)
                 {
                     if (!processedPlayLogIds.Contains(entry))
@@ -84,6 +97,17 @@ namespace AIPortraits.StoryEngine
 
             if (Find.BattleLog != null)
             {
+                // Prune old entries to prevent memory leak
+                var currentBattleEntries = new HashSet<LogEntry>();
+                foreach (var battle in Find.BattleLog.Battles)
+                {
+                    foreach (var entry in battle.Entries)
+                    {
+                        currentBattleEntries.Add(entry);
+                    }
+                }
+                processedBattleLogIds.IntersectWith(currentBattleEntries);
+
                 foreach (var battle in Find.BattleLog.Battles)
                 {
                     foreach (var entry in battle.Entries)
@@ -99,6 +123,10 @@ namespace AIPortraits.StoryEngine
 
             if (Find.TaleManager != null)
             {
+                // Prune old entries to prevent memory leak
+                var currentTaleIds = new HashSet<int>(Find.TaleManager.AllTalesListForReading.Select(t => t.id));
+                processedTaleIds.IntersectWith(currentTaleIds);
+
                 foreach (var tale in Find.TaleManager.AllTalesListForReading)
                 {
                     if (!processedTaleIds.Contains(tale.id))

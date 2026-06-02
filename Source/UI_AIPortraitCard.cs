@@ -77,6 +77,28 @@ namespace AIPortraits
         private static int                        lastWorldId       = -1;
         private static string                     lastWorldIdString = "global";
 
+        public static void ClearAllCaches()
+        {
+            foreach (var kvp in loadedTextures)
+            {
+                if (kvp.Value != null)
+                {
+                    UnityEngine.Object.Destroy(kvp.Value);
+                }
+            }
+            loadedTextures.Clear();
+            activeRequests.Clear();
+            requestStatus.Clear();
+            requestError.Clear();
+            portraitData.Clear();
+            stateCache.Clear();
+            activeKeyCache.Clear();
+            knownMissingFiles.Clear();
+            videoStatus.Clear();
+            videoError.Clear();
+            VideoPlaybackManager.StopPlayback();
+        }
+
         public static string GetActiveFraming(Pawn pawn)
         {
             if (AIPortraitsMod.settings != null && AIPortraitsMod.settings.pawnFraming != null)
@@ -98,8 +120,7 @@ namespace AIPortraits
             {
                 lastWorldId = currentWorldId;
                 lastWorldIdString = currentWorldId == -1 ? "global" : currentWorldId.ToString();
-                activeKeyCache.Clear();
-                knownMissingFiles.Clear();
+                ClearAllCaches();
             }
 
             // Cache key composed of pawn + framing — both are inputs to the final key

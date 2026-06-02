@@ -40,6 +40,11 @@ namespace AIPortraits.StoryEngine
 
         private void LoadLatestStory()
         {
+            foreach (var tex in loadedTextures.Values)
+            {
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+            }
+            loadedTextures.Clear();
             elements.Clear();
             
             if (!Directory.Exists(storyDir))
