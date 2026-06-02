@@ -1,0 +1,3 @@
+## 2024-05-20 - Add hover state and state safety to custom buttons
+**Action:** Added `Widgets.DrawHighlightIfMouseover(rect)` for custom buttons, wrapped `Text.Anchor` and `Text.Font` modifications in `try...finally` blocks, and added `Verse.Sound.SoundDefOf.Click.PlayOneShotOnCamera(null);` to `Widgets.ButtonInvisible` handlers.
+**Learning:** Custom interactive elements drawn with primitives require manual hover states (`Widgets.DrawHighlightIfMouseover`). When using `Widgets.ButtonInvisible`, sound feedback is missing and must be added manually. Modifying global GUI properties requires explicit restoration (`finally`) to prevent layout leaks upon exception.
