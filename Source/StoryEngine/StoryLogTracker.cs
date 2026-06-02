@@ -20,6 +20,11 @@ namespace AIPortraits.StoryEngine
         private static HashSet<LogEntry> processedPlayLogIds = new HashSet<LogEntry>();
         private static HashSet<LogEntry> processedBattleLogIds = new HashSet<LogEntry>();
         private static HashSet<int> processedTaleIds = new HashSet<int>();
+
+        // Scratch pads to prevent per-tick allocations
+        private static HashSet<LogEntry> scratchBattleEntries = new HashSet<LogEntry>();
+        private static HashSet<int> scratchTaleIds = new HashSet<int>();
+
         private static bool initialized = false;
 
         public static void Reset()
@@ -85,8 +90,10 @@ namespace AIPortraits.StoryEngine
                 // Prune old entries to prevent memory leak
                 processedPlayLogIds.IntersectWith(Find.PlayLog.AllEntries);
 
-                foreach (var entry in Find.PlayLog.AllEntries)
+                var entries = Find.PlayLog.AllEntries;
+                for (int i = 0; i < entries.Count; i++)
                 {
+                    var entry = entries[i];
                     if (!processedPlayLogIds.Contains(entry))
                     {
                         AddLogEvent(string.Format("Interaction/Event: {0}", entry.ToGameStringFromPOV(null, false)));
@@ -98,20 +105,24 @@ namespace AIPortraits.StoryEngine
             if (Find.BattleLog != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentBattleEntries = new HashSet<LogEntry>();
-                foreach (var battle in Find.BattleLog.Battles)
+                scratchBattleEntries.Clear();
+                var battles = Find.BattleLog.Battles;
+                for (int i = 0; i < battles.Count; i++)
                 {
-                    foreach (var entry in battle.Entries)
+                    var entries = battles[i].Entries;
+                    for (int j = 0; j < entries.Count; j++)
                     {
-                        currentBattleEntries.Add(entry);
+                        scratchBattleEntries.Add(entries[j]);
                     }
                 }
-                processedBattleLogIds.IntersectWith(currentBattleEntries);
+                processedBattleLogIds.IntersectWith(scratchBattleEntries);
 
-                foreach (var battle in Find.BattleLog.Battles)
+                for (int i = 0; i < battles.Count; i++)
                 {
-                    foreach (var entry in battle.Entries)
+                    var entries = battles[i].Entries;
+                    for (int j = 0; j < entries.Count; j++)
                     {
+                        var entry = entries[j];
                         if (!processedBattleLogIds.Contains(entry))
                         {
                             AddLogEvent(string.Format("Combat: {0}", entry.ToGameStringFromPOV(null, false)));
@@ -124,11 +135,17 @@ namespace AIPortraits.StoryEngine
             if (Find.TaleManager != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentTaleIds = new HashSet<int>(Find.TaleManager.AllTalesListForReading.Select(t => t.id));
-                processedTaleIds.IntersectWith(currentTaleIds);
-
-                foreach (var tale in Find.TaleManager.AllTalesListForReading)
+                scratchTaleIds.Clear();
+                var tales = Find.TaleManager.AllTalesListForReading;
+                for (int i = 0; i < tales.Count; i++)
                 {
+                    scratchTaleIds.Add(tales[i].id);
+                }
+                processedTaleIds.IntersectWith(scratchTaleIds);
+
+                for (int i = 0; i < tales.Count; i++)
+                {
+                    var tale = tales[i];
                     if (!processedTaleIds.Contains(tale.id))
                     {
                         AddLogEvent(string.Format("Tale (Major Event): {0}", tale.ToString()));
