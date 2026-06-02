@@ -216,13 +216,30 @@ namespace AIPortraits
             }
 
             // ── XENOTYPE & GENES ──────────────────────────────────────────────────
+            bool isAlienRace = false;
+            try
+            {
+                if (Verse.ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                {
+                    if (pawn.def != null && pawn.def.GetType().Name == "ThingDef_AlienRace")
+                    {
+                        s.xenotype = pawn.def.label;
+                        isAlienRace = true;
+                    }
+                }
+            }
+            catch (Exception) { }
+
             if (pawn.genes != null)
             {
                 // Xenotype
-                if (pawn.genes.Xenotype != null)
-                    s.xenotype = pawn.genes.Xenotype.label;
-                else
-                    s.xenotype = "human";
+                if (!isAlienRace)
+                {
+                    if (pawn.genes.Xenotype != null)
+                        s.xenotype = pawn.genes.Xenotype.label;
+                    else
+                        s.xenotype = "human";
+                }
 
                 // Custom xenotype name (player-renamed)
                 if (!string.IsNullOrEmpty(pawn.genes.xenotypeName))
@@ -271,7 +288,10 @@ namespace AIPortraits
             }
             else
             {
-                s.xenotype = "human";
+                if (!isAlienRace)
+                {
+                    s.xenotype = "human";
+                }
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
