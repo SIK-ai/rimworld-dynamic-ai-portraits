@@ -249,7 +249,10 @@ namespace AIPortraits
                 else
                 {
                     string errBody = (request.downloadHandler != null) ? request.downloadHandler.text : "";
-                    callback(null, "HTTP Error " + request.responseCode + " " + request.error + " - " + errBody);
+                    string errMsg = "HTTP Error " + request.responseCode + " " + request.error + " - " + errBody;
+                    if (!string.IsNullOrEmpty(apiKey))
+                        errMsg = errMsg.Replace(apiKey, "[REDACTED]");
+                    callback(null, errMsg);
                 }
             }
         }
