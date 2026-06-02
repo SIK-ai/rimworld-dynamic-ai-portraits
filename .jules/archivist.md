@@ -1,0 +1,3 @@
+## 2026-06-02 - Archivist: Save Data Fixes
+**Learning:** Scribe dictionary lookups for `Scribe_Collections.Look` require explicit backing fields (`List<TKey>`, `List<TValue>`) as `ref` arguments when scribing collections. Also, dictionary null-checks should be wrapped inside `if (Scribe.mode == LoadSaveMode.PostLoadInit)` to ensure they only happen after Scribe has attempted to load them. Otherwise, Scribe may leave the dictionaries null if they weren't in the save file.
+**Action:** Updated `ExposeData()` in `ModSettings.cs` to supply working lists for Scribe_Collections.Look calls and moved null checking for collections inside `LoadSaveMode.PostLoadInit`.
