@@ -15,6 +15,15 @@ namespace AIPortraits
         // Overlay toolbar: collapsed to one ⊕ button by default; ⊕/▽ toggle this.
         private static bool overlayExpanded = false;
 
+        // Cached translated strings to avoid per-frame allocations in OnGUI
+        private static string cachedMakingAlive;
+        private static string cachedVeoError;
+        private static string cachedClickToAnimate;
+        private static string cachedPainting;
+        private static string cachedError;
+        private static string cachedNoPortrait;
+
+
         [HarmonyPostfix]
         public static void Postfix(MainTabWindow_Inspect __instance)
         {
@@ -41,6 +50,13 @@ namespace AIPortraits
 
             try
             {
+                if (cachedMakingAlive == null) cachedMakingAlive = "DynamicAIPortraits.MakingAlive".Translate();
+                if (cachedVeoError == null) cachedVeoError = "DynamicAIPortraits.VeoError".Translate();
+                if (cachedClickToAnimate == null) cachedClickToAnimate = "DynamicAIPortraits.ClickToAnimate".Translate();
+                if (cachedPainting == null) cachedPainting = "DynamicAIPortraits.Painting".Translate();
+                if (cachedError == null) cachedError = "DynamicAIPortraits.Error".Translate();
+                if (cachedNoPortrait == null) cachedNoPortrait = "DynamicAIPortraits.NoPortrait".Translate();
+
 
             GenerationStatus status; string error;
             Texture2D portrait = AIPortraitsManager.GetPortraitTexture(pawn, out status, out error);
@@ -142,7 +158,7 @@ namespace AIPortraits
                         Widgets.DrawBoxSolid(portraitRect, new Color(0f, 0f, 0f, 0.4f));
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Making alive...");
+                        Widgets.Label(portraitRect, cachedMakingAlive);
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                     }
@@ -152,7 +168,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? "Veo Error"));
+                        Widgets.Label(portraitRect, string.Format(cachedVeoError, vError ?? "Veo Error"));
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                         Text.Font = GameFont.Small;
@@ -163,7 +179,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.LowerCenter;
                         Text.Font = GameFont.Tiny;
                         GUI.color = new Color(0.6f, 0.85f, 1f, 0.9f);
-                        Widgets.Label(portraitRect, "Click \u21bb to animate");
+                        Widgets.Label(portraitRect, cachedClickToAnimate);
                         GUI.color = Color.white;
                         Text.Font = GameFont.Small;
                         Text.Anchor = TextAnchor.UpperLeft;
@@ -188,18 +204,18 @@ namespace AIPortraits
                     if (status == GenerationStatus.Generating)
                     {
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Painting...");
+                        Widgets.Label(portraitRect, cachedPainting);
                     }
                     else if (status == GenerationStatus.Error)
                     {
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (error ?? "Error"));
+                        Widgets.Label(portraitRect, string.Format(cachedError, error ?? "Error"));
                     }
                     else
                     {
                         GUI.color = new Color(0.45f, 0.45f, 0.45f);
-                        Widgets.Label(portraitRect, "No portrait\nClick \u21BB to generate");
+                        Widgets.Label(portraitRect, cachedNoPortrait);
                     }
                     GUI.color = Color.white;
                     Text.Anchor = TextAnchor.UpperLeft;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <DynamicAIPortraits.MakingAlive>Making alive...</DynamicAIPortraits.MakingAlive>
+  <DynamicAIPortraits.VeoError>&#x2716; {0}</DynamicAIPortraits.VeoError>
+  <DynamicAIPortraits.ClickToAnimate>Click &#x21bb; to animate</DynamicAIPortraits.ClickToAnimate>
+  <DynamicAIPortraits.Painting>Painting...</DynamicAIPortraits.Painting>
+  <DynamicAIPortraits.Error>&#x2716; {0}</DynamicAIPortraits.Error>
+  <DynamicAIPortraits.NoPortrait>No portrait&#xA;Click &#x21BB; to generate</DynamicAIPortraits.NoPortrait>
+</LanguageData>
