@@ -69,7 +69,7 @@ namespace AIPortraits
                     session = new InferenceSession(modelPath, opts);
                     foreach (string k in session.InputMetadata.Keys) { inputName = k; break; }
                     initOk = !string.IsNullOrEmpty(inputName);
-                    if (initOk)
+                    if (initOk && Prefs.DevMode)
                         Log.Message("[Dynamic AI Portraits] u2netp ONNX background remover initialized.");
                 }
                 catch (Exception ex)
