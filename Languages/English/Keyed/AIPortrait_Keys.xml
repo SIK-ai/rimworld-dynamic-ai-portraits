@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <AIPortraits.PleaseLoadSaveGameGallery>Please load a save game to view the Pawn Gallery.</AIPortraits.PleaseLoadSaveGameGallery>
+  <AIPortraits.NoColonistsFound>No colonists found on the colonist bar.</AIPortraits.NoColonistsFound>
+  <AIPortraits.PleaseLoadSaveGamePrompt>Please load a save game to engineer prompts.</AIPortraits.PleaseLoadSaveGamePrompt>
+  <AIPortraits.NoColonistsPrompt>No colonists found.</AIPortraits.NoColonistsPrompt>
+  <AIPortraits.MakingAlive>Making alive...</AIPortraits.MakingAlive>
+  <AIPortraits.ClickToAnimate>Click &#x21bb; to animate</AIPortraits.ClickToAnimate>
+  <AIPortraits.Painting>Painting...</AIPortraits.Painting>
+  <AIPortraits.NoPortraitClickToGenerate>No portrait\nClick &#x21bb; to generate</AIPortraits.NoPortraitClickToGenerate>
+</LanguageData>
