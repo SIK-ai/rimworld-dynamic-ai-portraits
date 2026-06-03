@@ -56,7 +56,7 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 ### 💎 Google Imagen 4 — Best quality
 - $0.02 per image (Fast tier).
 - ~3s per portrait, **true transparent PNG output**.
-- Models: `imagen-4.0-fast`, `imagen-4.0-generate`, `imagen-4.0-ultra`.
+- Models: `imagen-4.0-fast-generate-001`, `imagen-3.0-fast-generate-001`, `imagen-4.0-generate-001`, `imagen-4.0-ultra-generate-001`.
 - **Setup:** get a free API key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey), paste it.
 - Best for: high-quality style adherence and native transparency.
 
@@ -127,7 +127,7 @@ The mod features a toggle to access advanced options in Mod Settings:
 
 | Style | Aesthetic |
 |---|---|
-| **🎨 Korean Webtoon** | Solo Leveling — sharp inked line art, dramatic chiaroscuro, saturated focal colors |
+| **🎨 Webtoon / Manhwa** | Solo Leveling — sharp inked line art, dramatic chiaroscuro, saturated focal colors |
 | **📺 Rick & Morty Cartoon** | Adult Swim cartoon — thick black outlines, flat 2D fills, bulging eyes, wonky proportions |
 | **🟦 Pixel / Dot** | 16-bit JRPG sprite (Tactics Ogre, Final Fantasy Tactics) — strict pixel grid, cel-shading bands |
 
@@ -164,7 +164,7 @@ Requirements: Windows, .NET Framework 4.x (`csc.exe` at the standard path), RimW
 
 To compile the mod locally without polluting your Git status with machine-specific file paths:
 
-1. Create a local configuration file named [build_local.bat](file:///C:/Users/SIK/Documents/antigravity/mysterious-carson/build_local.bat) in the repository root (this file is already ignored by `.gitignore`).
+1. Create a local configuration file named [build_local.bat](build_local.bat) in the repository root (this file is already ignored by `.gitignore`).
 2. Add your local game and dependency paths to `build_local.bat`. For example:
    ```bat
    @echo off
@@ -172,7 +172,7 @@ To compile the mod locally without polluting your Git status with machine-specif
    set "HARMONY_PATH=C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\Harmony\Current\Assemblies\0Harmony.dll"
    set "RIMWORLD_MODS_DIR=C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods"
    ```
-3. Run [build.bat](file:///C:/Users/SIK/Documents/antigravity/mysterious-carson/build.bat). The build script will automatically detect and load your settings from `build_local.bat`, compile `AIPortraits.dll`, output it to target folders, and optionally deploy it straight to your game's `Mods` folder if `RIMWORLD_MODS_DIR` is set.
+3. Run [build.bat](build.bat). The build script will automatically detect and load your settings from `build_local.bat`, compile `AIPortraits.dll`, output it to target folders, and optionally deploy it straight to your game's `Mods` folder if `RIMWORLD_MODS_DIR` is set.
 
 For a deeper dive into the mod's internal systems, codebase structure, and algorithms, see the [Developer Architecture Guide](DEVELOPER.md).
 
@@ -190,4 +190,4 @@ For a deeper dive into the mod's internal systems, codebase structure, and algor
 
 ## License
 
-MIT — see [LICENSE](file:///C:/Users/SIK/Documents/antigravity/mysterious-carson/LICENSE). Free to use, modify, and redistribute with attribution.
+MIT — see [LICENSE](LICENSE). Free to use, modify, and redistribute with attribution.
