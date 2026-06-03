@@ -15,9 +15,25 @@ namespace AIPortraits
         // Overlay toolbar: collapsed to one ⊕ button by default; ⊕/▽ toggle this.
         private static bool overlayExpanded = false;
 
+        // Cached translations
+        private static string cachedMakingAlive;
+        private static string cachedClickToAnimate;
+        private static string cachedPainting;
+        private static string cachedNoPortrait;
+
+
+
         [HarmonyPostfix]
         public static void Postfix(MainTabWindow_Inspect __instance)
         {
+            if (cachedMakingAlive == null)
+            {
+                cachedMakingAlive = "AIPortraits.MakingAlive".Translate();
+                cachedClickToAnimate = "AIPortraits.ClickToAnimate".Translate();
+                cachedPainting = "AIPortraits.Painting".Translate();
+                cachedNoPortrait = "AIPortraits.NoPortraitClickToGenerate".Translate();
+            }
+
             // Centralised early-return guard: if any of these conditions fail, we both
             // stop any active video playback AND skip overlay drawing. Collapsed from
             // four near-identical early-return blocks.
@@ -142,7 +158,7 @@ namespace AIPortraits
                         Widgets.DrawBoxSolid(portraitRect, new Color(0f, 0f, 0f, 0.4f));
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Making alive...");
+                        Widgets.Label(portraitRect, cachedMakingAlive);
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                     }
@@ -163,7 +179,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.LowerCenter;
                         Text.Font = GameFont.Tiny;
                         GUI.color = new Color(0.6f, 0.85f, 1f, 0.9f);
-                        Widgets.Label(portraitRect, "Click \u21bb to animate");
+                        Widgets.Label(portraitRect, cachedClickToAnimate);
                         GUI.color = Color.white;
                         Text.Font = GameFont.Small;
                         Text.Anchor = TextAnchor.UpperLeft;
@@ -188,7 +204,7 @@ namespace AIPortraits
                     if (status == GenerationStatus.Generating)
                     {
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Painting...");
+                        Widgets.Label(portraitRect, cachedPainting);
                     }
                     else if (status == GenerationStatus.Error)
                     {
@@ -199,7 +215,7 @@ namespace AIPortraits
                     else
                     {
                         GUI.color = new Color(0.45f, 0.45f, 0.45f);
-                        Widgets.Label(portraitRect, "No portrait\nClick \u21BB to generate");
+                        Widgets.Label(portraitRect, cachedNoPortrait);
                     }
                     GUI.color = Color.white;
                     Text.Anchor = TextAnchor.UpperLeft;

@@ -1045,7 +1045,7 @@ namespace AIPortraits
         {
             if (Current.ProgramState != ProgramState.Playing)
             {
-                Widgets.Label(inRect, "Please load a save game to view the Pawn Gallery.");
+                Widgets.Label(inRect, "AIPortraits.PleaseLoadSaveGameGallery".Translate());
                 return;
             }
 
@@ -1056,7 +1056,7 @@ namespace AIPortraits
             }
             if (colonists == null || colonists.Count == 0)
             {
-                Widgets.Label(inRect, "No colonists found on the colonist bar.");
+                Widgets.Label(inRect, "AIPortraits.NoColonistsFound".Translate());
                 return;
             }
 
@@ -1693,7 +1693,7 @@ namespace AIPortraits
         {
             if (Current.ProgramState != ProgramState.Playing)
             {
-                Widgets.Label(inRect, "Please load a save game to engineer prompts.");
+                Widgets.Label(inRect, "AIPortraits.PleaseLoadSaveGamePrompt".Translate());
                 return;
             }
 
@@ -1702,7 +1702,7 @@ namespace AIPortraits
                 : null;
             if (colonists == null || colonists.Count == 0)
             {
-                Widgets.Label(inRect, "No colonists found.");
+                Widgets.Label(inRect, "AIPortraits.NoColonistsPrompt".Translate());
                 return;
             }
 
