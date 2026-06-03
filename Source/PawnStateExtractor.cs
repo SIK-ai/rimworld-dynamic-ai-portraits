@@ -216,16 +216,34 @@ namespace AIPortraits
             }
 
             // ── XENOTYPE & GENES ──────────────────────────────────────────────────
+            bool isHARAlien = false;
+            try
+            {
+                if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                {
+                    if (pawn.def != null && pawn.def.GetType().Name == "ThingDef_AlienRace")
+                    {
+                        isHARAlien = true;
+                        s.xenotype = pawn.def.label ?? pawn.def.defName;
+                        s.xenotypeName = pawn.def.label ?? pawn.def.defName;
+                    }
+                }
+            }
+            catch (Exception) { }
+
             if (pawn.genes != null)
             {
                 // Xenotype
-                if (pawn.genes.Xenotype != null)
-                    s.xenotype = pawn.genes.Xenotype.label;
-                else
-                    s.xenotype = "human";
+                if (!isHARAlien)
+                {
+                    if (pawn.genes.Xenotype != null)
+                        s.xenotype = pawn.genes.Xenotype.label;
+                    else
+                        s.xenotype = "human";
+                }
 
                 // Custom xenotype name (player-renamed)
-                if (!string.IsNullOrEmpty(pawn.genes.xenotypeName))
+                if (!isHARAlien && !string.IsNullOrEmpty(pawn.genes.xenotypeName))
                     s.xenotypeName = pawn.genes.xenotypeName;
 
                 // Fur color from genes
@@ -269,7 +287,7 @@ namespace AIPortraits
                     }
                 }
             }
-            else
+            else if (!isHARAlien)
             {
                 s.xenotype = "human";
             }

@@ -1,0 +1,1 @@
+Scouted compatibility with Humanoid Alien Races (HAR). Added a check using ModLister.GetActiveModWithIdentifier and reflection on pawn.def.GetType().Name to correctly identify HAR alien races, preventing them from being miscategorized as humans when Biotech genes are absent.
