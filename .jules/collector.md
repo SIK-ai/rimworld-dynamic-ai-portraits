@@ -1,0 +1,3 @@
+## 2024-03-24 - Avoid string allocations inside DebugLog wrappers
+**Learning:** Even if a custom logging wrapper like `DebugLog.LogOnChange` internally checks `if (!Enabled) return;`, any string concatenation or interpolation passed as arguments (e.g., `"draw_" + pawn.ThingID`) will still be evaluated and allocated on the heap *before* the method is called. In hot paths like `OnGUI`, this causes massive GC pressure even when debug logging is off.
+**Action:** Always wrap the actual call site with `if (DebugLog.Enabled)` to completely short-circuit the argument evaluation when logging is disabled.

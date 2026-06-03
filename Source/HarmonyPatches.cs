@@ -32,9 +32,12 @@ namespace AIPortraits
 
             if (!shouldDraw)
             {
-                DebugLog.LogOnChange("draw_" + (pawn != null ? pawn.ThingID : "none"), "DRAW",
-                    "hidden (shouldDraw=false): pawnNull=" + (pawn == null) +
-                    " tabOpen=" + (activePane != null && activePane.OpenTabType != null));
+                if (DebugLog.Enabled)
+                {
+                    DebugLog.LogOnChange("draw_" + (pawn != null ? pawn.ThingID : "none"), "DRAW",
+                        "hidden (shouldDraw=false): pawnNull=" + (pawn == null) +
+                        " tabOpen=" + (activePane != null && activePane.OpenTabType != null));
+                }
                 VideoPlaybackManager.StopPlayback();
                 return;
             }
@@ -91,9 +94,12 @@ namespace AIPortraits
             // for THIS framing (portrait/bodyshot/special each track their own still-vs-live
             // state), so the live state never carries across when switching shots or pawns.
             bool videoEnabled = AIPortraitsManager.IsVideoMode(pawn);
-            DebugLog.LogOnChange("draw_" + pawn.ThingID, "DRAW",
-                "pawn=" + pawn.LabelShortCap + " framing=" + dispFraming + " live=" + videoEnabled +
-                " portraitNull=" + (portrait == null) + " status=" + status);
+            if (DebugLog.Enabled)
+            {
+                DebugLog.LogOnChange("draw_" + pawn.ThingID, "DRAW",
+                    "pawn=" + pawn.LabelShortCap + " framing=" + dispFraming + " live=" + videoEnabled +
+                    " portraitNull=" + (portrait == null) + " status=" + status);
+            }
 
             if (videoEnabled)
             {
