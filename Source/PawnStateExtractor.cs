@@ -274,6 +274,23 @@ namespace AIPortraits
                 s.xenotype = "human";
             }
 
+            try
+            {
+                if (Verse.ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                {
+                    if (pawn.def != null && pawn.def.GetType().Name == "ThingDef_AlienRace")
+                    {
+                        if (s.xenotype == "human" || s.xenotype == "baseliner")
+                        {
+                            s.xenotype = pawn.def.label ?? pawn.def.defName;
+                        }
+                    }
+                }
+            }
+            catch (System.Exception)
+            {
+            }
+
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
             // Build a rich weapon descriptor mirroring apparel: quality + stuff + color + label + damage
             if (pawn.equipment != null && pawn.equipment.Primary != null && pawn.equipment.Primary.def != null)

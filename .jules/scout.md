@@ -1,0 +1,1 @@
+Added defensive check in PawnStateExtractor.cs to handle Humanoid Alien Races (HAR). Used ModLister.GetActiveModWithIdentifier and Reflection to override xenotype to the alien race label if the pawn is a ThingDef_AlienRace but was previously categorized as a human.
