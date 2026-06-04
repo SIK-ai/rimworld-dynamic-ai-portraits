@@ -1,0 +1,3 @@
+## 2026-06-04 - Add native hover states and UI state restoration
+**Action:** Replaced manual color adjustment hover states with `Widgets.DrawHighlightIfMouseover` in `DrawButton`, `DrawStyleButton`, and `DrawTile` to adhere to RimWorld UI best practices. Wrapped all global GUI modifications (`Text.Anchor`, `Text.Font`, `GUI.color`) in `try...finally` blocks in `UI_AIPortraitCard.cs` to prevent state leakage on exceptions.
+**Learning:** `Widgets.DrawHighlightIfMouseover` handles bounding box checks and drawing internally, making it ideal for standardising interactive element feedback. Wrapping `Text.Anchor` changes in `finally` guarantees RimWorld's UI builder remains stable even if a custom texture or label fails to draw mid-frame.
