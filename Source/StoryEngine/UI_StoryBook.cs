@@ -24,6 +24,10 @@ namespace AIPortraits.StoryEngine
         private List<ContentElement> elements = new List<ContentElement>();
         private Dictionary<string, Texture2D> loadedTextures = new Dictionary<string, Texture2D>();
 
+        private static string cachedStoryBookTitle;
+        private static string cachedOpenFolderBtn;
+        private static string cachedReloadStoryBtn;
+
         public override Vector2 InitialSize { get { return new Vector2(850f, 650f); } }
 
         public UI_StoryBook()
@@ -49,7 +53,7 @@ namespace AIPortraits.StoryEngine
             
             if (!Directory.Exists(storyDir))
             {
-                rawStoryText = "No stories generated yet. Enable the Story Engine in Mod Settings and wait for a day to pass.";
+                rawStoryText = "AIPortraits_NoStoriesYet".Translate();
                 elements.Add(new ContentElement { isImage = false, text = rawStoryText });
                 return;
             }
@@ -57,7 +61,7 @@ namespace AIPortraits.StoryEngine
             string[] files = Directory.GetFiles(storyDir, "*.md");
             if (files.Length == 0)
             {
-                rawStoryText = "No story files found in " + storyDir;
+                rawStoryText = "AIPortraits_NoStoryFiles".Translate(storyDir);
                 elements.Add(new ContentElement { isImage = false, text = rawStoryText });
                 return;
             }
@@ -72,7 +76,7 @@ namespace AIPortraits.StoryEngine
             }
             catch (Exception ex)
             {
-                rawStoryText = "Error loading story: " + ex.Message;
+                rawStoryText = "AIPortraits_ErrorLoadingStory".Translate(ex.Message);
                 elements.Add(new ContentElement { isImage = false, text = rawStoryText });
             }
         }
@@ -145,7 +149,8 @@ namespace AIPortraits.StoryEngine
         public override void DoWindowContents(Rect inRect)
         {
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), "Colony Storybook");
+            if (cachedStoryBookTitle == null) cachedStoryBookTitle = "AIPortraits_StoryBookTitle".Translate();
+            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), cachedStoryBookTitle);
             Text.Font = GameFont.Small;
 
             Rect outRect = new Rect(inRect.x, inRect.y + 50f, inRect.width, inRect.height - 100f);
@@ -199,7 +204,7 @@ namespace AIPortraits.StoryEngine
                     {
                         Rect missingRect = new Rect(0f, currentY, elementWidth, 25f);
                         GUI.color = new Color(0.7f, 0.3f, 0.3f);
-                        Widgets.Label(missingRect, "[Missing Panel: " + Path.GetFileName(el.imagePath) + "]");
+                        Widgets.Label(missingRect, "AIPortraits_MissingPanel".Translate(Path.GetFileName(el.imagePath)));
                         GUI.color = Color.white;
                         currentY += 25f;
                     }
@@ -218,7 +223,8 @@ namespace AIPortraits.StoryEngine
             // Footer actions
             Rect footerRect = new Rect(inRect.x, inRect.yMax - 40f, inRect.width, 30f);
             
-            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, 150f, 30f), "Open Folder"))
+            if (cachedOpenFolderBtn == null) cachedOpenFolderBtn = "AIPortraits_OpenFolderBtn".Translate();
+            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, 150f, 30f), cachedOpenFolderBtn))
             {
                 if (Directory.Exists(storyDir))
                 {
@@ -226,7 +232,8 @@ namespace AIPortraits.StoryEngine
                 }
             }
 
-            if (Widgets.ButtonText(new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f), "Reload Story"))
+            if (cachedReloadStoryBtn == null) cachedReloadStoryBtn = "AIPortraits_ReloadStoryBtn".Translate();
+            if (Widgets.ButtonText(new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f), cachedReloadStoryBtn))
             {
                 LoadLatestStory();
             }
