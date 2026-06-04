@@ -734,7 +734,7 @@ namespace AIPortraits
             listing.Gap(2f);
             Text.Font = GameFont.Tiny;
             GUI.color = new Color(0.55f, 0.55f, 0.55f);
-            Widgets.Label(listing.GetRect(20f), "  Free key at aistudio.google.com/app/apikey");
+            Widgets.Label(listing.GetRect(20f), "AIPortraits.FreeKeyHint".Translate());
             GUI.color = Color.white;
             Text.Font = GameFont.Small;
 
@@ -798,7 +798,7 @@ namespace AIPortraits
             listing.Gap(2f);
             Text.Font = GameFont.Tiny;
             GUI.color = new Color(0.55f, 0.55f, 0.55f);
-            Widgets.Label(listing.GetRect(20f), "  Google AI Studio key for Veo video (aistudio.google.com/app/apikey).");
+            Widgets.Label(listing.GetRect(20f), "AIPortraits.VeoKeyHint".Translate());
             GUI.color = Color.white;
             Text.Font = GameFont.Small;
 
@@ -851,7 +851,7 @@ namespace AIPortraits
                     GUI.color = Color.white;
                     Text.Font   = GameFont.Tiny;
                     GUI.color   = new Color(0.5f, 0.95f, 0.5f);
-                    Widgets.Label(reuseBox.ContractedBy(5f), "\u2713  Using your Cloudflare image generation key \u2014 no extra key needed.");
+                    Widgets.Label(reuseBox.ContractedBy(5f), "AIPortraits.ReuseCloudflareKey".Translate());
                     GUI.color   = Color.white;
                     Text.Font   = GameFont.Small;
                 }
@@ -865,7 +865,7 @@ namespace AIPortraits
                     Rect hintRect = listing.GetRect(20f);
                     Text.Font = GameFont.Tiny;
                     GUI.color = new Color(0.55f, 0.55f, 0.55f);
-                    Widgets.Label(hintRect, "  Format: <account_id>:<api_token>  \u2022  Free 10,000 uses/day via Workers AI.");
+                    Widgets.Label(hintRect, "AIPortraits.WorkersAIHint".Translate());
                     GUI.color = Color.white;
                     Text.Font = GameFont.Small;
                 }
@@ -892,7 +892,7 @@ namespace AIPortraits
                 listing.Gap(2f);
                 Text.Font = GameFont.Tiny;
                 GUI.color = new Color(0.55f, 0.55f, 0.55f);
-                Widgets.Label(listing.GetRect(20f), "  Logs flush live (survive crashes); the last 15 sessions are kept.");
+                Widgets.Label(listing.GetRect(20f), "AIPortraits.LogFlushHint".Translate());
                 GUI.color = Color.white;
                 Text.Font = GameFont.Small;
             }
@@ -1045,7 +1045,7 @@ namespace AIPortraits
         {
             if (Current.ProgramState != ProgramState.Playing)
             {
-                Widgets.Label(inRect, "Please load a save game to view the Pawn Gallery.");
+                Widgets.Label(inRect, "AIPortraits.LoadSaveToViewGallery".Translate());
                 return;
             }
 
@@ -1056,7 +1056,7 @@ namespace AIPortraits
             }
             if (colonists == null || colonists.Count == 0)
             {
-                Widgets.Label(inRect, "No colonists found on the colonist bar.");
+                Widgets.Label(inRect, "AIPortraits.NoColonistsOnBar".Translate());
                 return;
             }
 
@@ -1297,7 +1297,7 @@ namespace AIPortraits
             if (activeGroupCount == 0)
             {
                 string framingFriendly = currentFraming == "portrait" ? "portrait" : (currentFraming == "bodyshot" ? "full body shot" : "special");
-                Widgets.Label(gridScrollRect, "No saved " + framingFriendly + " images found. Click 'Create New' to generate one for " + selectedPawn.LabelShortCap + ".");
+                Widgets.Label(gridScrollRect, "AIPortraits.NoSavedFramingImages".Translate(framingFriendly, selectedPawn.LabelShortCap));
             }
             else
             {
@@ -1385,7 +1385,7 @@ namespace AIPortraits
                         }
                         else
                         {
-                            Widgets.Label(imgRect, "Image Error");
+                            Widgets.Label(imgRect, "AIPortraits.ImageError".Translate());
                         }
 
                         // Tooltip and Click Action for Selection
@@ -1410,7 +1410,7 @@ namespace AIPortraits
                             GUI.color = new Color(0.9f, 0.7f, 0f);
                             Text.Anchor = TextAnchor.MiddleCenter;
                             Text.Font = GameFont.Tiny;
-                            Widgets.Label(btnActiveRect, "★ Active");
+                            Widgets.Label(btnActiveRect, "AIPortraits.ActiveStar".Translate());
                             Text.Font = GameFont.Small;
                             Text.Anchor = TextAnchor.UpperLeft;
                             GUI.color = Color.white;
@@ -1492,7 +1492,7 @@ namespace AIPortraits
             Rect vibeContentRect = vibeAreaRect.ContractedBy(8f);
 
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(vibeContentRect.x, vibeContentRect.y, vibeContentRect.width, 30f), "Custom Prompt & Preview");
+            Widgets.Label(new Rect(vibeContentRect.x, vibeContentRect.y, vibeContentRect.width, 30f), "AIPortraits.CustomPromptPreview".Translate());
             Text.Font = GameFont.Small;
 
             Rect vibeScrollArea = new Rect(vibeContentRect.x, vibeContentRect.y + 35f, vibeContentRect.width, vibeContentRect.height - 35f);
@@ -1552,7 +1552,7 @@ namespace AIPortraits
             {
                 Text.Anchor = TextAnchor.MiddleCenter;
                 Text.Font = GameFont.Tiny;
-                Widgets.Label(previewRect, "No Image");
+                Widgets.Label(previewRect, "AIPortraits.NoImage".Translate());
                 Text.Font = GameFont.Small;
                 Text.Anchor = TextAnchor.UpperLeft;
             }
@@ -1565,7 +1565,7 @@ namespace AIPortraits
             if (selectedSavedPortrait != null && (selectedSavedPortrait.refGearTexture != null || selectedSavedPortrait.refPortraitTexture != null))
             {
                 vibeCurY += 8f;
-                Widgets.Label(new Rect(0f, vibeCurY, viewWidth, 20f), "<b>References Used:</b>");
+                Widgets.Label(new Rect(0f, vibeCurY, viewWidth, 20f), "AIPortraits.ReferencesUsed".Translate());
                 vibeCurY += 22f;
 
                 float refW = 80f;
@@ -1600,7 +1600,7 @@ namespace AIPortraits
             }
 
             // 3. Prompt Header
-            Widgets.Label(new Rect(0f, vibeCurY, viewWidth, 20f), "<b>Prompt:</b>");
+            Widgets.Label(new Rect(0f, vibeCurY, viewWidth, 20f), "AIPortraits.PromptLabel".Translate());
             vibeCurY += 22f;
 
             // 4. Text Area for prompt
@@ -1693,7 +1693,7 @@ namespace AIPortraits
         {
             if (Current.ProgramState != ProgramState.Playing)
             {
-                Widgets.Label(inRect, "Please load a save game to engineer prompts.");
+                Widgets.Label(inRect, "AIPortraits.LoadSaveToEngineerPrompts".Translate());
                 return;
             }
 
@@ -1702,7 +1702,7 @@ namespace AIPortraits
                 : null;
             if (colonists == null || colonists.Count == 0)
             {
-                Widgets.Label(inRect, "No colonists found.");
+                Widgets.Label(inRect, "AIPortraits.NoColonistsFound".Translate());
                 return;
             }
 
@@ -1772,7 +1772,7 @@ namespace AIPortraits
             float lw = leftViewRect.width;
             float ly = 0f;
 
-            Widgets.Label(new Rect(0f, ly, lw, 22f), "<b>Base portrait</b>");
+            Widgets.Label(new Rect(0f, ly, lw, 22f), "AIPortraits.BasePortrait".Translate());
             ly += 24f;
 
             Rect newRow = new Rect(0f, ly, lw, 30f);
@@ -1785,7 +1785,7 @@ namespace AIPortraits
                 SoundDefOf.Click.PlayOneShotOnCamera(null);
             }
             Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(new Rect(newRow.x + 6f, newRow.y, newRow.width - 6f, 30f), "+ New prompt (no base image)");
+            Widgets.Label(new Rect(newRow.x + 6f, newRow.y, newRow.width - 6f, 30f), "AIPortraits.NewPromptNoBase".Translate());
             Text.Anchor = TextAnchor.UpperLeft;
             ly += 34f;
 
@@ -1817,7 +1817,7 @@ namespace AIPortraits
             }
 
             ly += 8f;
-            Widgets.Label(new Rect(0f, ly, lw, 20f), "<b>Reference images</b>");
+            Widgets.Label(new Rect(0f, ly, lw, 20f), "AIPortraits.ReferenceImages".Translate());
             ly += 22f;
             if (promptEngSelectedPortrait != null &&
                 (promptEngSelectedPortrait.refPortraitTexture != null || promptEngSelectedPortrait.refGearTexture != null))
@@ -1853,7 +1853,7 @@ namespace AIPortraits
             }
 
             ly += 8f;
-            Widgets.Label(new Rect(0f, ly, lw, 20f), "<b>Output</b>");
+            Widgets.Label(new Rect(0f, ly, lw, 20f), "AIPortraits.Output".Translate());
             ly += 22f;
             Texture2D outTex;
             if (promptEngSelectedPortrait != null)
@@ -1873,7 +1873,7 @@ namespace AIPortraits
             GUI.color = Color.white;
             ly += 128f;
 
-            Widgets.Label(new Rect(0f, ly, lw, 20f), "<b>Details</b>");
+            Widgets.Label(new Rect(0f, ly, lw, 20f), "AIPortraits.Details".Translate());
             ly += 22f;
             Text.Font = GameFont.Tiny;
             string styleStr   = promptEngSelectedPortrait != null ? promptEngSelectedPortrait.styleName : portraitStyle.ToString();
@@ -1939,7 +1939,7 @@ namespace AIPortraits
             float ry = 0f;
 
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0f, ry, rw, 28f), "Prompt Engineering — " + selectedPawn.LabelShortCap);
+            Widgets.Label(new Rect(0f, ry, rw, 28f), "AIPortraits.PromptEngineeringTitle".Translate(selectedPawn.LabelShortCap));
             ry += 32f;
             Text.Font = GameFont.Small;
 
@@ -1952,7 +1952,7 @@ namespace AIPortraits
             Text.Font = GameFont.Small;
             ry += 22f;
 
-            Widgets.Label(new Rect(0f, ry, rw, 20f), "<b>Prompt (editable):</b>");
+            Widgets.Label(new Rect(0f, ry, rw, 20f), "AIPortraits.PromptEditable".Translate());
             ry += 22f;
             Rect editRect = new Rect(0f, ry, rw, 160f);
             promptEngBuffer = Widgets.TextArea(editRect, promptEngBuffer);
@@ -2005,7 +2005,7 @@ namespace AIPortraits
             // Last actually sent (foldout)
             if (Widgets.ButtonText(new Rect(0f, ry, 24f, 22f), promptEngShowLastSent ? "-" : "+"))
                 promptEngShowLastSent = !promptEngShowLastSent;
-            Widgets.Label(new Rect(28f, ry, rw - 28f, 22f), "<b>Last actually sent</b>"
+            Widgets.Label(new Rect(28f, ry, rw - 28f, 22f), "AIPortraits.LastActuallySent".Translate()
                 + (lastActualFile != null ? "  (" + Path.GetFileName(lastActualFile) + ")" : ""));
             ry += 26f;
             if (promptEngShowLastSent)
@@ -2037,7 +2037,7 @@ namespace AIPortraits
                 {
                     Text.Font = GameFont.Tiny;
                     GUI.color = new Color(0.55f, 0.55f, 0.55f);
-                    Widgets.Label(new Rect(0f, ry, rw, 22f), "No prompts recorded yet — generate a portrait first.");
+                    Widgets.Label(new Rect(0f, ry, rw, 22f), "AIPortraits.NoPromptsRecorded".Translate());
                     GUI.color = Color.white;
                     Text.Font = GameFont.Small;
                     ry += 24f;
@@ -2045,7 +2045,7 @@ namespace AIPortraits
             }
 
             // Pawn data sheet (read-only)
-            Widgets.Label(new Rect(0f, ry, rw, 22f), "<b>Pawn data sheet (what's extracted):</b>");
+            Widgets.Label(new Rect(0f, ry, rw, 22f), "AIPortraits.PawnDataSheet".Translate());
             ry += 24f;
             if (Widgets.ButtonText(new Rect(0f, ry, 140f, 22f), "Copy data sheet"))
             {
@@ -2064,7 +2064,7 @@ namespace AIPortraits
             {
                 if (Widgets.ButtonText(new Rect(0f, ry, 24f, 22f), promptEngShowLlmSystem ? "-" : "+"))
                     promptEngShowLlmSystem = !promptEngShowLlmSystem;
-                Widgets.Label(new Rect(28f, ry, rw - 28f, 22f), "<b>LLM system instruction</b>");
+                Widgets.Label(new Rect(28f, ry, rw - 28f, 22f), "AIPortraits.LLMSystemInstruction".Translate());
                 ry += 26f;
                 if (promptEngShowLlmSystem && llmSystem != null)
                 {
