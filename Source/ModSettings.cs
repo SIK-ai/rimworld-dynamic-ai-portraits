@@ -36,6 +36,7 @@ namespace AIPortraits
 
     public class AIPortraitsSettings : ModSettings
     {
+        private static List<SavedPortrait> scratchActivePortraits = new List<SavedPortrait>();
         public BackendType backendType = BackendType.Pollinations;
         public LLMModelType llmModelType = LLMModelType.GeminiFlashLite;
 
@@ -1281,19 +1282,15 @@ namespace AIPortraits
             Rect gridScrollRect = new Rect(gridAreaRect.x, gridAreaRect.y + 115f, gridAreaRect.width, gridAreaRect.height - 115f);
 
             // Group portraits by framing Name
-            var groupedPortraits = new Dictionary<string, List<SavedPortrait>>();
-            groupedPortraits["portrait"] = new List<SavedPortrait>();
-            groupedPortraits["bodyshot"] = new List<SavedPortrait>();
-            groupedPortraits["special"] = new List<SavedPortrait>();
-
-            foreach (var sp in cachedSavedPortraits)
+            scratchActivePortraits.Clear();
+            for (int i = 0; i < cachedSavedPortraits.Count; i++)
             {
-                if (!groupedPortraits.ContainsKey(sp.framingName))
-                    groupedPortraits[sp.framingName] = new List<SavedPortrait>();
-                groupedPortraits[sp.framingName].Add(sp);
+                var sp = cachedSavedPortraits[i];
+                if (sp.framingName == currentFraming)
+                    scratchActivePortraits.Add(sp);
             }
 
-            int activeGroupCount = groupedPortraits.ContainsKey(currentFraming) ? groupedPortraits[currentFraming].Count : 0;
+            int activeGroupCount = scratchActivePortraits.Count;
             if (activeGroupCount == 0)
             {
                 string framingFriendly = currentFraming == "portrait" ? "portrait" : (currentFraming == "bodyshot" ? "full body shot" : "special");
@@ -1308,15 +1305,11 @@ namespace AIPortraits
 
                 // Calculate total height needed for the selected framing
                 float totalHeight = 0f;
-                foreach (var kvp in groupedPortraits)
+                if (activeGroupCount > 0)
                 {
-                    if (kvp.Key != currentFraming) continue;
-                    if (kvp.Value.Count > 0)
-                    {
-                        totalHeight += 30f; // Header height
-                        int rows = Mathf.CeilToInt((float)kvp.Value.Count / cols);
-                        totalHeight += rows * (cardH + margin);
-                    }
+                    totalHeight += 30f; // Header height
+                    int rows = Mathf.CeilToInt((float)activeGroupCount / cols);
+                    totalHeight += rows * (cardH + margin);
                 }
 
                 Rect viewRectRight = new Rect(0f, 0f, gridScrollRect.width - 24f, totalHeight + 10f);
@@ -1324,23 +1317,20 @@ namespace AIPortraits
                 Widgets.BeginScrollView(gridScrollRect, ref rightScrollPosition, viewRectRight);
                 float curY = 0f;
 
-                foreach (var kvp in groupedPortraits)
+                if (activeGroupCount > 0)
                 {
-                    if (kvp.Key != currentFraming) continue;
-                    if (kvp.Value.Count == 0) continue;
-
                     string headerLabel = "";
-                    if (kvp.Key == "portrait") headerLabel = "Portraits (1:1)";
-                    else if (kvp.Key == "bodyshot") headerLabel = "Full Body Shots (3:4)";
-                    else if (kvp.Key == "special") headerLabel = "Special Shots (4:3)";
-                    else headerLabel = kvp.Key;
+                    if (currentFraming == "portrait") headerLabel = "Portraits (1:1)";
+                    else if (currentFraming == "bodyshot") headerLabel = "Full Body Shots (3:4)";
+                    else if (currentFraming == "special") headerLabel = "Special Shots (4:3)";
+                    else headerLabel = currentFraming;
 
                     Widgets.Label(new Rect(0f, curY, viewRectRight.width, 25f), "<b>" + headerLabel + "</b>");
                     curY += 30f;
 
-                    for (int i = 0; i < kvp.Value.Count; i++)
+                    for (int i = 0; i < activeGroupCount; i++)
                     {
-                        SavedPortrait sp = kvp.Value[i];
+                        SavedPortrait sp = scratchActivePortraits[i];
                         int r = i / cols;
                         int c = i % cols;
 
