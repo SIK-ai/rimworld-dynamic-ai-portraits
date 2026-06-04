@@ -351,6 +351,7 @@ namespace AIPortraits
 
             if (Widgets.ButtonInvisible(rect))
             {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
                 if (videoActive)
                 {
                     // Video mode: regenerate ONLY the video, reusing the existing portrait
@@ -410,7 +411,12 @@ namespace AIPortraits
             Widgets.Label(rect, label);
             Text.Anchor = TextAnchor.UpperLeft;
             TooltipHandler.TipRegion(rect, tip);
-            return Widgets.ButtonInvisible(rect);
+            bool clicked = Widgets.ButtonInvisible(rect);
+            if (clicked)
+            {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
+            }
+            return clicked;
         }
 
         // ⚙ Settings — per-image (pawn + active framing) toggle menu. Each option shows its
@@ -466,6 +472,7 @@ namespace AIPortraits
 
             if (Widgets.ButtonInvisible(rect))
             {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
                 bool newState = !active;
                 if (AIPortraitsMod.settings != null)
                 {
