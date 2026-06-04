@@ -274,6 +274,24 @@ namespace AIPortraits
                 s.xenotype = "human";
             }
 
+            // ── CROSS-MOD COMPATIBILITY (HAR) ─────────────────────────────────────
+            try
+            {
+                if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                {
+                    if (pawn.kindDef != null && pawn.kindDef.defName != "Human")
+                    {
+                        if (string.IsNullOrEmpty(s.xenotypeName))
+                            s.xenotypeName = pawn.kindDef.label;
+                        s.xenotype = "alien";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[Dynamic AI Portraits] HAR compatibility check failed: " + ex.Message);
+            }
+
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
             // Build a rich weapon descriptor mirroring apparel: quality + stuff + color + label + damage
             if (pawn.equipment != null && pawn.equipment.Primary != null && pawn.equipment.Primary.def != null)
