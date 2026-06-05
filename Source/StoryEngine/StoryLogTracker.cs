@@ -11,15 +11,15 @@ namespace AIPortraits.StoryEngine
     public static class StoryLogTracker
     {
         // Buffer to hold raw logs for the current interval
-        private static StringBuilder dailyLogBuffer = new StringBuilder();
+        private static readonly StringBuilder dailyLogBuffer = new StringBuilder();
         
         // Caches RimLog last read lines to avoid duplicates
         private static int rimLogLastLineRead = 0;
         
         // Caches IDs of already processed log entries
-        private static HashSet<LogEntry> processedPlayLogIds = new HashSet<LogEntry>();
-        private static HashSet<LogEntry> processedBattleLogIds = new HashSet<LogEntry>();
-        private static HashSet<int> processedTaleIds = new HashSet<int>();
+        private static readonly HashSet<LogEntry> processedPlayLogIds = new HashSet<LogEntry>();
+        private static readonly HashSet<LogEntry> processedBattleLogIds = new HashSet<LogEntry>();
+        private static readonly HashSet<int> processedTaleIds = new HashSet<int>();
         private static bool initialized = false;
 
         public static void Reset()
@@ -85,8 +85,10 @@ namespace AIPortraits.StoryEngine
                 // Prune old entries to prevent memory leak
                 processedPlayLogIds.IntersectWith(Find.PlayLog.AllEntries);
 
-                foreach (var entry in Find.PlayLog.AllEntries)
+                var playEntries = Find.PlayLog.AllEntries;
+                for (int i = 0; i < playEntries.Count; i++)
                 {
+                    var entry = playEntries[i];
                     if (!processedPlayLogIds.Contains(entry))
                     {
                         AddLogEvent(string.Format("Interaction/Event: {0}", entry.ToGameStringFromPOV(null, false)));
@@ -99,19 +101,23 @@ namespace AIPortraits.StoryEngine
             {
                 // Prune old entries to prevent memory leak
                 var currentBattleEntries = new HashSet<LogEntry>();
-                foreach (var battle in Find.BattleLog.Battles)
+                var battles = Find.BattleLog.Battles;
+                for (int i = 0; i < battles.Count; i++)
                 {
-                    foreach (var entry in battle.Entries)
+                    var battle = battles[i];
+                    for (int j = 0; j < battle.Entries.Count; j++)
                     {
-                        currentBattleEntries.Add(entry);
+                        currentBattleEntries.Add(battle.Entries[j]);
                     }
                 }
                 processedBattleLogIds.IntersectWith(currentBattleEntries);
 
-                foreach (var battle in Find.BattleLog.Battles)
+                for (int i = 0; i < battles.Count; i++)
                 {
-                    foreach (var entry in battle.Entries)
+                    var battle = battles[i];
+                    for (int j = 0; j < battle.Entries.Count; j++)
                     {
+                        var entry = battle.Entries[j];
                         if (!processedBattleLogIds.Contains(entry))
                         {
                             AddLogEvent(string.Format("Combat: {0}", entry.ToGameStringFromPOV(null, false)));
@@ -124,11 +130,17 @@ namespace AIPortraits.StoryEngine
             if (Find.TaleManager != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentTaleIds = new HashSet<int>(Find.TaleManager.AllTalesListForReading.Select(t => t.id));
+                var tales = Find.TaleManager.AllTalesListForReading;
+                var currentTaleIds = new HashSet<int>();
+                for (int i = 0; i < tales.Count; i++)
+                {
+                    currentTaleIds.Add(tales[i].id);
+                }
                 processedTaleIds.IntersectWith(currentTaleIds);
 
-                foreach (var tale in Find.TaleManager.AllTalesListForReading)
+                for (int i = 0; i < tales.Count; i++)
                 {
+                    var tale = tales[i];
                     if (!processedTaleIds.Contains(tale.id))
                     {
                         AddLogEvent(string.Format("Tale (Major Event): {0}", tale.ToString()));

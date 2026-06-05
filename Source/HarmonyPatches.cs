@@ -338,11 +338,19 @@ namespace AIPortraits
             GUI.color = Color.white;
 
             // The ↻ symbol
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Text.Font = GameFont.Medium;
-            Widgets.Label(rect, "↻");
-            Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.UpperLeft;
+            var oldAnchor = Text.Anchor;
+            var oldFont = Text.Font;
+            try
+            {
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Text.Font = GameFont.Medium;
+                Widgets.Label(rect, "↻");
+            }
+            finally
+            {
+                Text.Font = oldFont;
+                Text.Anchor = oldAnchor;
+            }
 
             bool videoActive = AIPortraitsManager.IsVideoMode(pawn);
 
@@ -360,7 +368,7 @@ namespace AIPortraits
                     AIPortraitsManager.GetVideoStatus(pawn, out vStat, out vErr);
                     if (vStat == GenerationStatus.Generating)
                     {
-                        Messages.Message(pawn.LabelShortCap + "'s video is already generating...",
+                        Messages.Message(pawn.LabelShortCap + "'s video is already generating...".Translate(),
                                          MessageTypeDefOf.RejectInput, false);
                     }
                     else
@@ -369,12 +377,12 @@ namespace AIPortraits
                         if (imgBytes != null && imgBytes.Length > 0)
                         {
                             AIPortraitsManager.TriggerVideoGeneration(pawn, imgBytes);
-                            Messages.Message("Regenerating video for " + pawn.LabelShortCap + "...",
+                            Messages.Message("Regenerating video for ".Translate() + pawn.LabelShortCap + "...",
                                              MessageTypeDefOf.NeutralEvent, false);
                         }
                         else
                         {
-                            Messages.Message("No portrait image available to animate.", MessageTypeDefOf.RejectInput, false);
+                            Messages.Message("No portrait image available to animate.".Translate(), MessageTypeDefOf.RejectInput, false);
                         }
                     }
                 }
@@ -383,13 +391,13 @@ namespace AIPortraits
                     // Static mode: regenerate the portrait image. Skip if one is running.
                     if (AIPortraitsManager.GetStatus(pawn) == GenerationStatus.Generating)
                     {
-                        Messages.Message(pawn.LabelShortCap + "'s portrait is already generating...",
+                        Messages.Message(pawn.LabelShortCap + "'s portrait is already generating...".Translate(),
                                          MessageTypeDefOf.RejectInput, false);
                     }
                     else
                     {
                         AIPortraitsManager.TriggerNewPortraitWithContinuity(pawn);
-                        Messages.Message("Regenerating portrait for " + pawn.LabelShortCap + "...",
+                        Messages.Message("Regenerating portrait for ".Translate() + pawn.LabelShortCap + "...",
                                          MessageTypeDefOf.NeutralEvent, false);
                     }
                 }
@@ -405,10 +413,19 @@ namespace AIPortraits
             GUI.color = new Color(1f, 1f, 1f, 0.35f);
             Widgets.DrawBox(rect, 1);
             GUI.color = Color.white;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Text.Font = GameFont.Small;
-            Widgets.Label(rect, label);
-            Text.Anchor = TextAnchor.UpperLeft;
+            var oldAnchor = Text.Anchor;
+            var oldFont = Text.Font;
+            try
+            {
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Text.Font = GameFont.Small;
+                Widgets.Label(rect, label);
+            }
+            finally
+            {
+                Text.Anchor = oldAnchor;
+                Text.Font = oldFont;
+            }
             TooltipHandler.TipRegion(rect, tip);
             return Widgets.ButtonInvisible(rect);
         }
@@ -457,10 +474,19 @@ namespace AIPortraits
             GUI.color = Color.white;
 
             // Display "V"
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Text.Font = GameFont.Small;
-            Widgets.Label(rect, "V");
-            Text.Anchor = TextAnchor.UpperLeft;
+            var oldAnchor = Text.Anchor;
+            var oldFont = Text.Font;
+            try
+            {
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Text.Font = GameFont.Small;
+                Widgets.Label(rect, "V");
+            }
+            finally
+            {
+                Text.Anchor = oldAnchor;
+                Text.Font = oldFont;
+            }
 
             TooltipHandler.TipRegion(rect, active ? "Toggle Video Mode OFF (Show static portrait)" : "Toggle Video Mode ON (Run Veo 3.1 Lite to animate portrait)");
 
@@ -511,12 +537,19 @@ namespace AIPortraits
         [HarmonyPrefix]
         public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
                 {
-                    return false; // Skip appending draw requests!
+                    if (PromptCompiler.IsHeadgear(___apparel))
+                    {
+                        return false; // Skip appending draw requests!
+                    }
                 }
+            }
+            catch (System.Exception ex)
+            {
+                Log.ErrorOnce("[Dynamic AI Portraits] Error in PawnRenderNode_Apparel Prefix: " + ex.ToString(), 847291);
             }
             return true;
         }

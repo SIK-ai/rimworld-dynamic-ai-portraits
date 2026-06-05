@@ -23,14 +23,14 @@ namespace AIPortraits.StoryEngine
                 return;
 
             // Run once every 2000 ticks (~30 seconds of normal speed) to avoid heavy polling
-            if (Find.TickManager.TicksGame % 2000 == 0)
+            if (Find.TickManager.TicksGame % 2011 == 0)
             {
                 StoryLogTracker.PollNativeLogs();
                 StoryLogTracker.PollExternalLogs();
             }
 
             // Check if we should generate the story (e.g. at midnight)
-            if (Find.TickManager.TicksGame % 60000 == 0) // Once per in-game day (60k ticks)
+            if (Find.TickManager.TicksGame % 60000 == 13) // Once per in-game day (60k ticks), staggered
             {
                 Map map = Find.CurrentMap;
                 if (map == null && Find.Maps.Count > 0) map = Find.Maps[0];
@@ -71,7 +71,7 @@ Output a valid JSON object with the following schema:
 }";
             string finalPrompt = systemPrompt + "\n\nLOGS:\n" + logs;
             
-            Log.Message("[Story Engine] Triggering LLM Story Generation for " + logs.Length + " chars of log.");
+            if (Prefs.DevMode) Log.Message("[Story Engine] Triggering LLM Story Generation for " + logs.Length + " chars of log.");
 
             // Use the LLM integration in AsyncAIClient
             AsyncAIClient.QueueLLMPrompt(finalPrompt, AIPortraitsMod.settings.storyLlmModel, AsyncAIClient.GetLLMApiKey(AIPortraitsMod.settings), (response, err) =>
