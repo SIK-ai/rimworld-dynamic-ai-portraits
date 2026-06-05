@@ -351,6 +351,7 @@ namespace AIPortraits
 
             if (Widgets.ButtonInvisible(rect))
             {
+                SoundDefOf.Click.PlayOneShotOnCamera(null);
                 if (videoActive)
                 {
                     // Video mode: regenerate ONLY the video, reusing the existing portrait
@@ -421,6 +422,7 @@ namespace AIPortraits
             // Use a menu/list glyph from the Geometric Shapes block (same block as the working
             // "▽" collapse arrow), which both renders and reads as "options menu".
             if (!DrawIconButton(rect, "▤", "Per-image settings for this shot (helmet / gear ref / reference portrait)")) return;
+            SoundDefOf.Click.PlayOneShotOnCamera(null);
             string framing = AIPortraitsManager.GetActiveFraming(pawn);
             bool helm = AIPortraitsManager.GetExcludeHelmet(pawn, framing);
             bool gear = AIPortraitsManager.GetGearRef(pawn, framing);
