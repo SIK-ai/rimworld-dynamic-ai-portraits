@@ -754,7 +754,8 @@ namespace AIPortraits
             // ── ANOMALY: ghoul / mutant ──────────────────────────────────────────
             try
             {
-                if (pawn.kindDef != null && pawn.kindDef.defName != null &&
+                if (ModLister.GetActiveModWithIdentifier("Ludeon.RimWorld.Anomaly") != null &&
+                    pawn.kindDef != null && pawn.kindDef.defName != null &&
                     pawn.kindDef.defName.ToLower().Contains("ghoul"))
                     s.isGhoul = true;
             }
