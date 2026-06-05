@@ -272,6 +272,13 @@ namespace AIPortraits
             else
             {
                 s.xenotype = "human";
+                if (Verse.ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                {
+                    if (pawn.def.GetType().Name == "ThingDef_AlienRace")
+                    {
+                        s.xenotype = pawn.def.label;
+                    }
+                }
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
