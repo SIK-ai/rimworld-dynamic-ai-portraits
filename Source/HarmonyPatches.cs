@@ -15,6 +15,50 @@ namespace AIPortraits
         // Overlay toolbar: collapsed to one ⊕ button by default; ⊕/▽ toggle this.
         private static bool overlayExpanded = false;
 
+        private static class CachedTrans
+        {
+            private static string _makingalive;
+            public static string MakingAlive => _makingalive ?? (_makingalive = "AIPortraits.MakingAlive".Translate());
+            private static string _veoerror;
+            public static string VeoError => _veoerror ?? (_veoerror = "AIPortraits.VeoError".Translate());
+            private static string _clicktoanimate;
+            public static string ClickToAnimate => _clicktoanimate ?? (_clicktoanimate = "AIPortraits.ClickToAnimate".Translate());
+            private static string _painting;
+            public static string Painting => _painting ?? (_painting = "AIPortraits.Painting".Translate());
+            private static string _error;
+            public static string Error => _error ?? (_error = "AIPortraits.Error".Translate());
+            private static string _noportrait;
+            public static string NoPortrait => _noportrait ?? (_noportrait = "AIPortraits.NoPortrait".Translate());
+            private static string _showcontrols;
+            public static string ShowControls => _showcontrols ?? (_showcontrols = "AIPortraits.ShowControls".Translate());
+            private static string _setframingportrait;
+            public static string SetFramingPortrait => _setframingportrait ?? (_setframingportrait = "AIPortraits.SetFramingPortrait".Translate());
+            private static string _setframingbodyshot;
+            public static string SetFramingBodyshot => _setframingbodyshot ?? (_setframingbodyshot = "AIPortraits.SetFramingBodyshot".Translate());
+            private static string _setframingspecial;
+            public static string SetFramingSpecial => _setframingspecial ?? (_setframingspecial = "AIPortraits.SetFramingSpecial".Translate());
+            private static string _collapsecontrols;
+            public static string CollapseControls => _collapsecontrols ?? (_collapsecontrols = "AIPortraits.CollapseControls".Translate());
+            private static string _tiprefreshvideo;
+            public static string TipRefreshVideo => _tiprefreshvideo ?? (_tiprefreshvideo = "AIPortraits.TipRefreshVideo".Translate());
+            private static string _tiprefreshportrait;
+            public static string TipRefreshPortrait => _tiprefreshportrait ?? (_tiprefreshportrait = "AIPortraits.TipRefreshPortrait".Translate());
+            private static string _noportraittoanimate;
+            public static string NoPortraitToAnimate => _noportraittoanimate ?? (_noportraittoanimate = "AIPortraits.NoPortraitToAnimate".Translate());
+            private static string _tipsettings;
+            public static string TipSettings => _tipsettings ?? (_tipsettings = "AIPortraits.TipSettings".Translate());
+            private static string _settingexcludehelmet;
+            public static string SettingExcludeHelmet => _settingexcludehelmet ?? (_settingexcludehelmet = "AIPortraits.SettingExcludeHelmet".Translate());
+            private static string _settinggearref;
+            public static string SettingGearRef => _settinggearref ?? (_settinggearref = "AIPortraits.SettingGearRef".Translate());
+            private static string _settingrefportrait;
+            public static string SettingRefPortrait => _settingrefportrait ?? (_settingrefportrait = "AIPortraits.SettingRefPortrait".Translate());
+            private static string _tipvideomodeoff;
+            public static string TipVideoModeOff => _tipvideomodeoff ?? (_tipvideomodeoff = "AIPortraits.TipVideoModeOff".Translate());
+            private static string _tipvideomodeon;
+            public static string TipVideoModeOn => _tipvideomodeon ?? (_tipvideomodeon = "AIPortraits.TipVideoModeOn".Translate());
+        }
+
         [HarmonyPostfix]
         public static void Postfix(MainTabWindow_Inspect __instance)
         {
@@ -142,7 +186,7 @@ namespace AIPortraits
                         Widgets.DrawBoxSolid(portraitRect, new Color(0f, 0f, 0f, 0.4f));
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Making alive...");
+                        Widgets.Label(portraitRect, CachedTrans.MakingAlive);
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                     }
@@ -152,7 +196,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? "Veo Error"));
+                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? CachedTrans.VeoError));
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                         Text.Font = GameFont.Small;
@@ -163,7 +207,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.LowerCenter;
                         Text.Font = GameFont.Tiny;
                         GUI.color = new Color(0.6f, 0.85f, 1f, 0.9f);
-                        Widgets.Label(portraitRect, "Click \u21bb to animate");
+                        Widgets.Label(portraitRect, CachedTrans.ClickToAnimate);
                         GUI.color = Color.white;
                         Text.Font = GameFont.Small;
                         Text.Anchor = TextAnchor.UpperLeft;
@@ -188,18 +232,18 @@ namespace AIPortraits
                     if (status == GenerationStatus.Generating)
                     {
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Painting...");
+                        Widgets.Label(portraitRect, CachedTrans.Painting);
                     }
                     else if (status == GenerationStatus.Error)
                     {
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (error ?? "Error"));
+                        Widgets.Label(portraitRect, "\u2716 " + (error ?? CachedTrans.Error));
                     }
                     else
                     {
                         GUI.color = new Color(0.45f, 0.45f, 0.45f);
-                        Widgets.Label(portraitRect, "No portrait\nClick \u21BB to generate");
+                        Widgets.Label(portraitRect, CachedTrans.NoPortrait);
                     }
                     GUI.color = Color.white;
                     Text.Anchor = TextAnchor.UpperLeft;
@@ -218,7 +262,7 @@ namespace AIPortraits
             if (!overlayExpanded)
             {
                 Rect addRect = new Rect(bx, by, BtnSize, BtnSize);
-                if (DrawIconButton(addRect, "⊕", "Show portrait controls"))
+                if (DrawIconButton(addRect, "⊕", CachedTrans.ShowControls))
                 {
                     overlayExpanded = true;
                     SoundDefOf.Click.PlayOneShotOnCamera(null);
@@ -260,14 +304,14 @@ namespace AIPortraits
                 Rect bodyRect     = new Rect(ebx - estep * 5f, eby, ebtn, ebtn);
                 Rect portRect     = new Rect(ebx - estep * 6f, eby, ebtn, ebtn);
 
-                DrawFramingButton(portRect, "P", "portrait", currentFraming, pawn, "Set framing style to standard bust-up portrait.");
-                DrawFramingButton(bodyRect, "B", "bodyshot", currentFraming, pawn, "Set framing style to full-length bodyshot.");
-                DrawFramingButton(specRect, "S", "special", currentFraming, pawn, "Set framing style to special selfie / thematic scene.");
+                DrawFramingButton(portRect, "P", "portrait", currentFraming, pawn, CachedTrans.SetFramingPortrait);
+                DrawFramingButton(bodyRect, "B", "bodyshot", currentFraming, pawn, CachedTrans.SetFramingBodyshot);
+                DrawFramingButton(specRect, "S", "special", currentFraming, pawn, CachedTrans.SetFramingSpecial);
                 DrawVeoButton(veoRect, pawn);
                 DrawRefreshButton(refreshRect, pawn);
                 DrawSettingsButton(setRect, pawn);
 
-                if (DrawIconButton(collapseRect, "▽", "Collapse controls"))
+                if (DrawIconButton(collapseRect, "▽", CachedTrans.CollapseControls))
                 {
                     overlayExpanded = false;
                     SoundDefOf.Click.PlayOneShotOnCamera(null);
@@ -346,7 +390,7 @@ namespace AIPortraits
 
             bool videoActive = AIPortraitsManager.IsVideoMode(pawn);
 
-            string tip = videoActive ? "Generate / regenerate video for this framing" : "Refresh portrait using selected framing";
+            string tip = videoActive ? CachedTrans.TipRefreshVideo : CachedTrans.TipRefreshPortrait;
             TooltipHandler.TipRegion(rect, tip);
 
             if (Widgets.ButtonInvisible(rect))
@@ -360,7 +404,7 @@ namespace AIPortraits
                     AIPortraitsManager.GetVideoStatus(pawn, out vStat, out vErr);
                     if (vStat == GenerationStatus.Generating)
                     {
-                        Messages.Message(pawn.LabelShortCap + "'s video is already generating...",
+                        Messages.Message("AIPortraits.VideoAlreadyGenerating".Translate(pawn.LabelShortCap),
                                          MessageTypeDefOf.RejectInput, false);
                     }
                     else
@@ -369,12 +413,12 @@ namespace AIPortraits
                         if (imgBytes != null && imgBytes.Length > 0)
                         {
                             AIPortraitsManager.TriggerVideoGeneration(pawn, imgBytes);
-                            Messages.Message("Regenerating video for " + pawn.LabelShortCap + "...",
+                            Messages.Message("AIPortraits.RegeneratingVideo".Translate(pawn.LabelShortCap),
                                              MessageTypeDefOf.NeutralEvent, false);
                         }
                         else
                         {
-                            Messages.Message("No portrait image available to animate.", MessageTypeDefOf.RejectInput, false);
+                            Messages.Message(CachedTrans.NoPortraitToAnimate, MessageTypeDefOf.RejectInput, false);
                         }
                     }
                 }
@@ -383,13 +427,13 @@ namespace AIPortraits
                     // Static mode: regenerate the portrait image. Skip if one is running.
                     if (AIPortraitsManager.GetStatus(pawn) == GenerationStatus.Generating)
                     {
-                        Messages.Message(pawn.LabelShortCap + "'s portrait is already generating...",
+                        Messages.Message("AIPortraits.PortraitAlreadyGenerating".Translate(pawn.LabelShortCap),
                                          MessageTypeDefOf.RejectInput, false);
                     }
                     else
                     {
                         AIPortraitsManager.TriggerNewPortraitWithContinuity(pawn);
-                        Messages.Message("Regenerating portrait for " + pawn.LabelShortCap + "...",
+                        Messages.Message("AIPortraits.RegeneratingPortrait".Translate(pawn.LabelShortCap),
                                          MessageTypeDefOf.NeutralEvent, false);
                     }
                 }
@@ -420,17 +464,17 @@ namespace AIPortraits
             // NOTE: the gear glyph "⚙" (U+2699) is NOT in RimWorld's UI font and rendered blank.
             // Use a menu/list glyph from the Geometric Shapes block (same block as the working
             // "▽" collapse arrow), which both renders and reads as "options menu".
-            if (!DrawIconButton(rect, "▤", "Per-image settings for this shot (helmet / gear ref / reference portrait)")) return;
+            if (!DrawIconButton(rect, "▤", CachedTrans.TipSettings)) return;
             string framing = AIPortraitsManager.GetActiveFraming(pawn);
             bool helm = AIPortraitsManager.GetExcludeHelmet(pawn, framing);
             bool gear = AIPortraitsManager.GetGearRef(pawn, framing);
             bool refp = AIPortraitsManager.GetRefPortrait(pawn, framing);
             System.Collections.Generic.List<FloatMenuOption> opts = new System.Collections.Generic.List<FloatMenuOption>();
-            opts.Add(new FloatMenuOption((helm ? "✓ " : "✗ ") + "Exclude helmet / headgear", delegate {
+            opts.Add(new FloatMenuOption((helm ? "✓ " : "✗ ") + CachedTrans.SettingExcludeHelmet, delegate {
                 AIPortraitsManager.SetExcludeHelmet(pawn, framing, !helm); AIPortraitsMod.Instance.WriteSettings(); }));
-            opts.Add(new FloatMenuOption((gear ? "✓ " : "✗ ") + "Use gear reference sheet", delegate {
+            opts.Add(new FloatMenuOption((gear ? "✓ " : "✗ ") + CachedTrans.SettingGearRef, delegate {
                 AIPortraitsManager.SetGearRef(pawn, framing, !gear); AIPortraitsMod.Instance.WriteSettings(); }));
-            opts.Add(new FloatMenuOption((refp ? "✓ " : "✗ ") + "Reference portrait image (continuity)", delegate {
+            opts.Add(new FloatMenuOption((refp ? "✓ " : "✗ ") + CachedTrans.SettingRefPortrait, delegate {
                 AIPortraitsManager.SetRefPortrait(pawn, framing, !refp); AIPortraitsMod.Instance.WriteSettings(); }));
             Find.WindowStack.Add(new FloatMenu(opts));
         }
@@ -462,7 +506,7 @@ namespace AIPortraits
             Widgets.Label(rect, "V");
             Text.Anchor = TextAnchor.UpperLeft;
 
-            TooltipHandler.TipRegion(rect, active ? "Toggle Video Mode OFF (Show static portrait)" : "Toggle Video Mode ON (Run Veo 3.1 Lite to animate portrait)");
+            TooltipHandler.TipRegion(rect, active ? CachedTrans.TipVideoModeOff : CachedTrans.TipVideoModeOn);
 
             if (Widgets.ButtonInvisible(rect))
             {

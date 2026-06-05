@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <AIPortraits.MakingAlive>Making alive...</AIPortraits.MakingAlive>
+  <AIPortraits.VeoError>Veo Error</AIPortraits.VeoError>
+  <AIPortraits.ClickToAnimate>Click &#x21BB; to animate</AIPortraits.ClickToAnimate>
+  <AIPortraits.Painting>Painting...</AIPortraits.Painting>
+  <AIPortraits.Error>Error</AIPortraits.Error>
+  <AIPortraits.NoPortrait>No portrait&#xA;Click &#x21BB; to generate</AIPortraits.NoPortrait>
+  <AIPortraits.ShowControls>Show portrait controls</AIPortraits.ShowControls>
+  <AIPortraits.SetFramingPortrait>Set framing style to standard bust-up portrait.</AIPortraits.SetFramingPortrait>
+  <AIPortraits.SetFramingBodyshot>Set framing style to full-length bodyshot.</AIPortraits.SetFramingBodyshot>
+  <AIPortraits.SetFramingSpecial>Set framing style to special selfie / thematic scene.</AIPortraits.SetFramingSpecial>
+  <AIPortraits.CollapseControls>Collapse controls</AIPortraits.CollapseControls>
+  <AIPortraits.TipRefreshVideo>Generate / regenerate video for this framing</AIPortraits.TipRefreshVideo>
+  <AIPortraits.TipRefreshPortrait>Refresh portrait using selected framing</AIPortraits.TipRefreshPortrait>
+  <AIPortraits.VideoAlreadyGenerating>{0}'s video is already generating...</AIPortraits.VideoAlreadyGenerating>
+  <AIPortraits.RegeneratingVideo>Regenerating video for {0}...</AIPortraits.RegeneratingVideo>
+  <AIPortraits.NoPortraitToAnimate>No portrait image available to animate.</AIPortraits.NoPortraitToAnimate>
+  <AIPortraits.PortraitAlreadyGenerating>{0}'s portrait is already generating...</AIPortraits.PortraitAlreadyGenerating>
+  <AIPortraits.RegeneratingPortrait>Regenerating portrait for {0}...</AIPortraits.RegeneratingPortrait>
+  <AIPortraits.TipSettings>Per-image settings for this shot (helmet / gear ref / reference portrait)</AIPortraits.TipSettings>
+  <AIPortraits.SettingExcludeHelmet>Exclude helmet / headgear</AIPortraits.SettingExcludeHelmet>
+  <AIPortraits.SettingGearRef>Use gear reference sheet</AIPortraits.SettingGearRef>
+  <AIPortraits.SettingRefPortrait>Reference portrait image (continuity)</AIPortraits.SettingRefPortrait>
+  <AIPortraits.TipVideoModeOff>Toggle Video Mode OFF (Show static portrait)</AIPortraits.TipVideoModeOff>
+  <AIPortraits.TipVideoModeOn>Toggle Video Mode ON (Run Veo 3.1 Lite to animate portrait)</AIPortraits.TipVideoModeOn>
+</LanguageData>
