@@ -274,6 +274,27 @@ namespace AIPortraits
                 s.xenotype = "human";
             }
 
+            // ── HUMANOID ALIEN RACES (HAR) ────────────────────────────────────────
+            try
+            {
+                if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                {
+                    if (pawn.def != null && pawn.def.GetType().Name == "ThingDef_AlienRace")
+                    {
+                        s.xenotype = pawn.def.label ?? pawn.def.defName ?? "alien";
+                        // If HAR has a named race, use that over "human" fallback
+                        if (s.xenotype.ToLower() != "human")
+                        {
+                            s.xenotypeName = s.xenotype;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[Dynamic AI Portraits] HAR compatibility check failed: " + ex.Message);
+            }
+
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
             // Build a rich weapon descriptor mirroring apparel: quality + stuff + color + label + damage
             if (pawn.equipment != null && pawn.equipment.Primary != null && pawn.equipment.Primary.def != null)
