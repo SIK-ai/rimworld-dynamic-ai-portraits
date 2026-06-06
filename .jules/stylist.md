@@ -1,0 +1,3 @@
+## 2026-06-06 - Refactor DrawStyleButton with hover highlight and state safety
+**Action:** Replaced manual Mouse.IsOver hover checks with `Widgets.DrawHighlightIfMouseover(btn)`, wrapped `Text.Anchor` and `Text.Font` changes in a `try...finally` block, and added `SoundDefOf.Click.PlayOneShotOnCamera(null)` for the invisible button.
+**Learning:** `Widgets.DrawHighlightIfMouseover` must be called after drawing the solid background (e.g. `Widgets.DrawBoxSolid`), otherwise the background paints over the hover effect. Wrapping global text states in `try...finally` guarantees they are restored even if an exception occurs during drawing.
