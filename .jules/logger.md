@@ -1,0 +1,3 @@
+## 2026-06-06 - Wrap Log.Message in Prefs.DevMode
+**Action:** Found multiple instances of unconditional `Log.Message` throughout the codebase, including in `AsyncAIClient.cs`, `VideoMatteProcessor.cs`, `UI_AIPortraitCard.cs`, and `CacheManager.cs`. Wrote and executed a bash script to globally search and replace `Log.Message(` with `if (Prefs.DevMode) Log.Message(`.
+**Learning:** Verified with `mcs --parse` that adding the `if (Prefs.DevMode)` condition inside existing conditional blocks (e.g., `if ((i % 24) == 0)`) results in valid C# syntax without needing curly braces, as the nested `if` forms a valid single statement.
