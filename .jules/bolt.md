@@ -1,3 +1,6 @@
 ## 2024-05-19 - Use structs as Dictionary keys to prevent per-frame string allocation
 **Learning:** String concatenation for cache keys (like `pawn.ThingID + "|" + framing`) inside per-frame UI updates (like `OnGUI` overlay rendering via `GetActiveKeyForFraming`) creates massive garbage collection pressure.
 **Action:** Define a lightweight struct implementing `IEquatable<T>` (e.g. `PawnFramingKey` with `int pawnId` and `string framing`) and use it as the `Dictionary` key to completely eliminate allocations on cache hits.
+## 2026-06-07 - Cache `Thing.ThingID` accesses to eliminate per-frame string allocations
+**Learning:** In RimWorld, the `Thing.ThingID` property dynamically concatenates and allocates a new string (`def.defName + thingIDNumber.ToString()`) on every access. Calling this repeatedly in hot paths like `OnGUI` (e.g. for debug logging, cache keys, or logic) causes garbage collection spikes.
+**Action:** Created a lightweight caching mechanism (`AIPortraitsManager.CachedThingID(Pawn pawn)`) using a `Dictionary<int, string>` mapped to `pawn.thingIDNumber`. Replaced raw `pawn.ThingID` access with this cached lookup throughout the codebase to eliminate the recurrent string allocations. Ensured the cache is cleared inside `ClearAllCaches` to avoid cross-save collisions since static dictionaries persist across saves.
