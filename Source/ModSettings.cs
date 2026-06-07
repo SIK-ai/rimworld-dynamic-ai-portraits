@@ -1190,7 +1190,7 @@ namespace AIPortraits
             if (Widgets.ButtonText(btnPort, "Portrait (P)"))
             {
                 if (pawnFraming == null) pawnFraming = new Dictionary<string, string>();
-                pawnFraming[selectedPawn.ThingID] = "portrait";
+                pawnFraming[AIPortraitsManager.CachedThingID(selectedPawn)] = "portrait";
                 selectedSavedPortrait = null;
                 customPromptBuffer = "";
                 AIPortraitsMod.Instance.WriteSettings();
@@ -1202,7 +1202,7 @@ namespace AIPortraits
             if (Widgets.ButtonText(btnBody, "Full Shot (B)"))
             {
                 if (pawnFraming == null) pawnFraming = new Dictionary<string, string>();
-                pawnFraming[selectedPawn.ThingID] = "bodyshot";
+                pawnFraming[AIPortraitsManager.CachedThingID(selectedPawn)] = "bodyshot";
                 selectedSavedPortrait = null;
                 customPromptBuffer = "";
                 AIPortraitsMod.Instance.WriteSettings();
@@ -1214,7 +1214,7 @@ namespace AIPortraits
             if (Widgets.ButtonText(btnSpec, "Special (S)"))
             {
                 if (pawnFraming == null) pawnFraming = new Dictionary<string, string>();
-                pawnFraming[selectedPawn.ThingID] = "special";
+                pawnFraming[AIPortraitsManager.CachedThingID(selectedPawn)] = "special";
                 selectedSavedPortrait = null;
                 customPromptBuffer = "";
                 AIPortraitsMod.Instance.WriteSettings();
@@ -1266,7 +1266,7 @@ namespace AIPortraits
                     string worldId = "global";
                     if (Find.World != null && Find.World.info != null)
                         worldId = Find.World.info.persistentRandomValue.ToString();
-                    string legacyKey = worldId + "_" + selectedPawn.ThingID;
+                    string legacyKey = worldId + "_" + AIPortraitsManager.CachedThingID(selectedPawn);
                     if (activePortraits.ContainsKey(legacyKey))
                     {
                         activePortraits.Remove(legacyKey);
@@ -1419,7 +1419,7 @@ namespace AIPortraits
                         {
                             if (Widgets.ButtonText(btnActiveRect, "Set Active"))
                             {
-                                string key = selectedPawn.ThingID + "_" + sp.framingName;
+                                string key = AIPortraitsManager.CachedThingID(selectedPawn) + "_" + sp.framingName;
                                 activePortraits[key] = sp.pngPath;
                                 AIPortraitsManager.ClearPawnActiveTextureCache(selectedPawn);
                                 AIPortraitsMod.Instance.WriteSettings();
@@ -1439,14 +1439,14 @@ namespace AIPortraits
                                     {
                                         if (isActive)
                                         {
-                                            string key = selectedPawn.ThingID + "_" + sp.framingName;
+                                            string key = AIPortraitsManager.CachedThingID(selectedPawn) + "_" + sp.framingName;
                                             activePortraits.Remove(key);
                                             if (sp.framingName == "portrait")
                                             {
                                                 string worldId = "global";
                                                 if (Find.World != null && Find.World.info != null)
                                                     worldId = Find.World.info.persistentRandomValue.ToString();
-                                                string legacyKey = worldId + "_" + selectedPawn.ThingID;
+                                                string legacyKey = worldId + "_" + AIPortraitsManager.CachedThingID(selectedPawn);
                                                 activePortraits.Remove(legacyKey);
                                             }
                                             AIPortraitsManager.ClearPawnActiveTextureCache(selectedPawn);
