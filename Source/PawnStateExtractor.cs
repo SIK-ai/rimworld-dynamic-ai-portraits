@@ -216,12 +216,22 @@ namespace AIPortraits
             }
 
             // ── XENOTYPE & GENES ──────────────────────────────────────────────────
+            bool isHAR = false;
+            if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+            {
+                if (pawn.def != null && pawn.def.GetType().Name == "ThingDef_AlienRace")
+                {
+                    isHAR = true;
+                    s.xenotype = pawn.def.label ?? "alien";
+                }
+            }
+
             if (pawn.genes != null)
             {
                 // Xenotype
-                if (pawn.genes.Xenotype != null)
+                if (!isHAR && pawn.genes.Xenotype != null)
                     s.xenotype = pawn.genes.Xenotype.label;
-                else
+                else if (!isHAR)
                     s.xenotype = "human";
 
                 // Custom xenotype name (player-renamed)
@@ -271,7 +281,8 @@ namespace AIPortraits
             }
             else
             {
-                s.xenotype = "human";
+                if (!isHAR)
+                    s.xenotype = "human";
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
