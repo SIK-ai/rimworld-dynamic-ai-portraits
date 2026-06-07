@@ -1,0 +1,3 @@
+## 2026-06-07 - Refactored custom buttons in UI_AIPortraitCard
+**Action:** Added `Widgets.DrawHighlightIfMouseover` to custom buttons after drawing the solid background to ensure it renders correctly. Also wrapped global text state changes like `Text.Font` and `Text.Anchor` in a `try...finally` block to prevent UI bleed on errors. Added click sounds with `SoundDefOf.Click.PlayOneShotOnCamera(null);` when using `Widgets.ButtonInvisible`.
+**Learning:** Drawing in Unity GUI follows painter's algorithm, so hover highlights must be drawn after solid backgrounds. Global state like Text properties needs finally blocks to guarantee reset. Invisible buttons don't have default click sounds.
