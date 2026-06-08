@@ -224,6 +224,14 @@ namespace AIPortraits
                 else
                     s.xenotype = "human";
 
+                if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null && pawn.def != null)
+                {
+                    if (pawn.def.GetType().Name == "ThingDef_AlienRace")
+                    {
+                        s.xenotype = pawn.def.label ?? "alien";
+                    }
+                }
+
                 // Custom xenotype name (player-renamed)
                 if (!string.IsNullOrEmpty(pawn.genes.xenotypeName))
                     s.xenotypeName = pawn.genes.xenotypeName;
