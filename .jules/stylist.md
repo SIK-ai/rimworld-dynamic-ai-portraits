@@ -1,0 +1,3 @@
+## 2026-06-08 - Enhance Custom UI Buttons
+**Learning:** In Unity IMGUI, changing global state like `Text.Anchor` and `Text.Font` without restoring them in a `finally` block can cause those states to bleed into other UI elements if an exception is thrown during drawing. Also, when using `Widgets.ButtonInvisible`, auditory feedback requires manually calling `SoundDefOf.Click.PlayOneShotOnCamera(null)`. Additionally, the hover highlight (`Widgets.DrawHighlightIfMouseover`) must be rendered after drawing the background box so it isn't painted over.
+**Action:** Wrapped text layout configurations in `try...finally` blocks, added `Widgets.DrawHighlightIfMouseover` to custom buttons in UI_AIPortraitCard.cs, and attached manual click sounds to `Widgets.ButtonInvisible` checks.
