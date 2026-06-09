@@ -249,7 +249,9 @@ namespace AIPortraits
                 else
                 {
                     string errBody = (request.downloadHandler != null) ? request.downloadHandler.text : "";
-                    callback(null, "HTTP Error " + request.responseCode + " " + request.error + " - " + errBody);
+                    string errMsg = "HTTP Error " + request.responseCode + " " + request.error + " - " + errBody;
+                    if (!string.IsNullOrEmpty(apiKey)) errMsg = errMsg.Replace(apiKey, "[REDACTED]");
+                    callback(null, errMsg);
                 }
             }
         }
@@ -1832,7 +1834,21 @@ namespace AIPortraits
 
                 if (!IsSuccess(request))
                 {
-                    callback(null, "Failed to download video file: " + request.error);
+                    string errorMsg = request.error ?? "Unknown error";
+                    int keyIdx = errorMsg.IndexOf("key=");
+                    if (keyIdx >= 0)
+                    {
+                        int ampersandIdx = errorMsg.IndexOf('&', keyIdx);
+                        if (ampersandIdx >= 0)
+                        {
+                            errorMsg = errorMsg.Substring(0, keyIdx + 4) + "[REDACTED]" + errorMsg.Substring(ampersandIdx);
+                        }
+                        else
+                        {
+                            errorMsg = errorMsg.Substring(0, keyIdx + 4) + "[REDACTED]";
+                        }
+                    }
+                    callback(null, "Failed to download video file: " + errorMsg);
                     yield break;
                 }
 
