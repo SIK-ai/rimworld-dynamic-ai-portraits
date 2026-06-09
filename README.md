@@ -11,7 +11,7 @@ Generates AI portraits and looping animated previews of your colonists that refl
 - **Per-pawn framing** — portrait, full-body shot, or special themed scene; each cached independently.
 - **Animated Looping Previews** — Powered by **Google Veo 3.1 Lite**, converting static portraits into 4-second looping videos.
 - **Colony Storybook & Comic Generator** — Aggregates in-game play logs, battles, tales, and desktop `rimlog.txt` logs. Generates narrative novel chapters and comic book panel layouts via Gemini. Includes an in-game illustrated reader.
-- **Optional Gemini Flash prompt engineering** — LLM rewrites pawn data into a creative image prompt.
+- **Gemini Flash prompt engineering** — LLM rewrites pawn data into a creative image prompt.
 - **ModSettings Controls** — Adjust horizontal offset, vertical offset, portrait scale, and toggle helmet exclusion directly from the settings panel.
 - **Refresh button on the overlay** — Regenerate any portrait in one click.
 - **Pawn Gallery** — Browse saved portraits and video loops, set active states, copy prompts, and delete saved files.
@@ -53,10 +53,10 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 - **Setup:** sign up at [dash.cloudflare.com](https://dash.cloudflare.com), retrieve your **Account ID** from the dashboard, create an **API Token** with `Workers AI Read` permission, and paste both into the API Key field as `account_id:token` (separated by a single colon).
 - Best for: most users.
 
-### 💎 Google Imagen 4 — Best quality
-- $0.02 per image (Fast tier).
-- ~3s per portrait, **true transparent PNG output**.
-- Models: `imagen-4.0-fast`, `imagen-4.0-generate`, `imagen-4.0-ultra`.
+### 💎 Google AI Studio (Imagen & Gemini Image) — Best quality
+- Free in preview (Gemini Image models) or $0.02 per image (Imagen 4 Fast tier).
+- ~3s per portrait, **true transparent PNG output** (Imagen models only).
+- Models: `nanobanana-2`, `nanobanana-pro`, `nanobanana`, `imagen-4.0-fast-generate-001`, `imagen-4.0-generate-001`, `imagen-4.0-ultra-generate-001`, `imagen-3.0-fast-generate-001`.
 - **Setup:** get a free API key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey), paste it.
 - Best for: high-quality style adherence and native transparency.
 
@@ -118,6 +118,9 @@ You can compile your colony's live event history (interactions, battle events, m
 The mod features a toggle to access advanced options in Mod Settings:
 
 - **Exclude Headgear / Helmet**: Suppresses helmet rendering on the native reference sheet and excludes headgear tokens from LLM and template prompts, ensuring hair and faces remain visible.
+- **Include Ideology details**: Include pawn's ideology role (e.g. Moral Guide) and follower description/iconography.
+- **Include Ideology Rim Lighting**: Separate the character silhouette from the background using a rim light styled with their favorite/ideoligion color.
+- **Use Gear Reference Sheet (Gemini)**: Stitch matched weapon/apparel sprites into a single reference image for Gemini models. Helps retain equipment designs across generations.
 - **Scale and Offsets**: Fine-tune the horizontal position, vertical position, and scale of the inspect pane overlay to avoid overlapping custom UI components.
 - **Reset to Defaults**: A button to instantly wipe custom templates and restore the mod's built-in optimized style, negative, and system prompts.
 
@@ -147,9 +150,9 @@ Switching framing triggers a new generation under a separate cache key, so each 
 
 ---
 
-## Optional: Gemini Flash Prompt Engineering
+## Gemini Flash Prompt Engineering
 
-In API Settings → **Prompt Generation** section, switch from `No — Compiled Template` to `Gemini Flash Lite` (or a `Gemma 4` model — **26B** or **31B**). The mod will send pawn metadata to the model, which rewrites it into a creative, optimized image prompt before sending to your image backend.
+In API Settings → **Prompt Generation** section, `Gemini Flash Lite` is enabled by default (you can also select `Compiled Template` or a `Gemma 4` model — **26B** or **31B**). The mod will send pawn metadata to the model, which rewrites it into a creative, optimized image prompt before sending to your image backend.
 
 - Free Google AI Studio key works (same key as Imagen if you're already using it)
 - Costs ~$0.0001 per call on Gemini Flash Lite (essentially free)
