@@ -224,6 +224,9 @@ namespace AIPortraits
                 else
                     s.xenotype = "human";
 
+                if (Verse.ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null && pawn.def.GetType().Name == "ThingDef_AlienRace")
+                    s.xenotype = pawn.def.label;
+
                 // Custom xenotype name (player-renamed)
                 if (!string.IsNullOrEmpty(pawn.genes.xenotypeName))
                     s.xenotypeName = pawn.genes.xenotypeName;
@@ -272,6 +275,9 @@ namespace AIPortraits
             else
             {
                 s.xenotype = "human";
+
+                if (Verse.ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null && pawn.def.GetType().Name == "ThingDef_AlienRace")
+                    s.xenotype = pawn.def.label;
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
@@ -691,7 +697,7 @@ namespace AIPortraits
             }
 
             // ── ROYALTY DLC — title + psylink ────────────────────────────────────
-            if (pawn.royalty != null)
+            if (pawn.royalty != null && Verse.ModLister.GetActiveModWithIdentifier("Ludeon.RimWorld.Royalty") != null)
             {
                 try
                 {
@@ -707,7 +713,7 @@ namespace AIPortraits
                 try
                 {
                     // GetPsylinkLevel exists as an extension; fall back to entropy if missing
-                    Hediff psylinkHediff = pawn.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.PsychicAmplifier);
+                    Hediff psylinkHediff = pawn.health.hediffSet.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamedSilentFail("PsychicAmplifier"));
                     if (psylinkHediff != null)
                         s.psylinkLevel = (int)psylinkHediff.Severity;
                 }
