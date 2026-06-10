@@ -15,6 +15,24 @@ namespace AIPortraits
         // Overlay toolbar: collapsed to one ⊕ button by default; ⊕/▽ toggle this.
         private static bool overlayExpanded = false;
 
+        private static string _makingAliveTrans;
+        public static string MakingAliveTrans => _makingAliveTrans ?? (_makingAliveTrans = "VeoMakingAlive".Translate());
+
+        private static string _veoErrorTrans;
+        public static string VeoErrorTrans => _veoErrorTrans ?? (_veoErrorTrans = "VeoError".Translate());
+
+        private static string _clickToAnimateTrans;
+        public static string ClickToAnimateTrans => _clickToAnimateTrans ?? (_clickToAnimateTrans = "VeoClickToAnimate".Translate());
+
+        private static string _paintingTrans;
+        public static string PaintingTrans => _paintingTrans ?? (_paintingTrans = "VeoPainting".Translate());
+
+        private static string _errorBasicTrans;
+        public static string ErrorBasicTrans => _errorBasicTrans ?? (_errorBasicTrans = "VeoErrorBasic".Translate());
+
+        private static string _noPortraitTrans;
+        public static string NoPortraitTrans => _noPortraitTrans ?? (_noPortraitTrans = "VeoNoPortrait".Translate());
+
         [HarmonyPostfix]
         public static void Postfix(MainTabWindow_Inspect __instance)
         {
@@ -142,7 +160,7 @@ namespace AIPortraits
                         Widgets.DrawBoxSolid(portraitRect, new Color(0f, 0f, 0f, 0.4f));
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Making alive...");
+                        Widgets.Label(portraitRect, MakingAliveTrans);
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                     }
@@ -152,7 +170,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? "Veo Error"));
+                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? VeoErrorTrans));
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                         Text.Font = GameFont.Small;
@@ -163,7 +181,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.LowerCenter;
                         Text.Font = GameFont.Tiny;
                         GUI.color = new Color(0.6f, 0.85f, 1f, 0.9f);
-                        Widgets.Label(portraitRect, "Click \u21bb to animate");
+                        Widgets.Label(portraitRect, ClickToAnimateTrans);
                         GUI.color = Color.white;
                         Text.Font = GameFont.Small;
                         Text.Anchor = TextAnchor.UpperLeft;
@@ -188,18 +206,18 @@ namespace AIPortraits
                     if (status == GenerationStatus.Generating)
                     {
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Painting...");
+                        Widgets.Label(portraitRect, PaintingTrans);
                     }
                     else if (status == GenerationStatus.Error)
                     {
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (error ?? "Error"));
+                        Widgets.Label(portraitRect, "\u2716 " + (error ?? ErrorBasicTrans));
                     }
                     else
                     {
                         GUI.color = new Color(0.45f, 0.45f, 0.45f);
-                        Widgets.Label(portraitRect, "No portrait\nClick \u21BB to generate");
+                        Widgets.Label(portraitRect, NoPortraitTrans);
                     }
                     GUI.color = Color.white;
                     Text.Anchor = TextAnchor.UpperLeft;
