@@ -7,7 +7,6 @@ namespace AIPortraits
     public static class PromptCompiler
     {
         // Picks special-shot concepts AT RANDOM (random per generation, not role-mapped).
-        private static readonly System.Random SpecialRng = new System.Random();
 
         // ──────────────────────────────────────────────────────────────────────────
         // IMAGEN SYSTEM PROMPTS (one per art style, Imagen-only)
@@ -225,8 +224,8 @@ Content: Render the character's appearance, clean expression, and gear exactly a
             else if (skill.Contains("social")) matched.Add("an over-the-top social-media influencer pose with sparkles and finger-hearts");
             else if (skill.Contains("construct") || skill.Contains("craft")) matched.Add("posing like a proud handyman beside a wonky, comically lopsided homemade contraption");
 
-            List<string> pool = (matched.Count > 0 && SpecialRng.Next(2) == 0) ? matched : memes;
-            return pool[SpecialRng.Next(pool.Count)];
+            List<string> pool = (matched.Count > 0 && UnityEngine.Random.Range(0, 2) == 0) ? matched : memes;
+            return pool[UnityEngine.Random.Range(0, pool.Count)];
         }
 
         // ──────────────────────────────────────────────────────────────────────────
@@ -1181,7 +1180,7 @@ Content: Render the character's appearance, clean expression, and gear exactly a
                     "a derpy CANDID snapshot caught mid-sneeze with a comically surprised face and motion lines",
                     "an over-the-top INFLUENCER pose bursting with sparkles, finger-hearts and confetti"
                 };
-                string specialPick = specialConcepts[SpecialRng.Next(specialConcepts.Length)];
+                string specialPick = specialConcepts[UnityEngine.Random.Range(0, specialConcepts.Length)];
                 framingTask = "write one optimized image generation prompt for a SPECIAL creative key-art scene. Use EXACTLY this concept — it was chosen AT RANDOM for variety, so do NOT swap it for one that 'fits' the character better and do NOT pick a different one: " + specialPick + ". Commit to it fully and make it expressive and instantly readable as that concept.";
                 rule5 = "Always end with the chosen concept's own framing plus a FILLED background that fits it (NEVER transparent or plain white) - e.g. the holographic card frame for a trading card, the swirling sky for The Scream, the casual setting for a selfie, the gallery/canvas for an oil painting, or a role-appropriate environment.";
                 rule7 = "FACE COVERS & SPECIALS: If a face-covering mask is listed, describe it worn on the face, hiding any beard. Commit fully to the randomly-assigned special concept above; do NOT substitute a different concept based on the character's role or mood.";
