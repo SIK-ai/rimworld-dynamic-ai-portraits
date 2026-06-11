@@ -10,12 +10,17 @@ namespace AIPortraits
         // ── AUTO-CACHE (hidden, hash-keyed) ──────────────────────────────────────
         // Used for automatic background generation / state-change caching.
 
+        private static string _cacheDirectory;
+
         public static string GetCacheDirectory()
         {
-            string path = Path.Combine(Application.persistentDataPath, "AIPortraitsCache");
-            if (!Directory.Exists(path))
-                Directory.CreateDirectory(path);
-            return path;
+            if (_cacheDirectory == null)
+            {
+                _cacheDirectory = Path.Combine(Application.persistentDataPath, "AIPortraitsCache");
+                if (!Directory.Exists(_cacheDirectory))
+                    Directory.CreateDirectory(_cacheDirectory);
+            }
+            return _cacheDirectory;
         }
 
         public static string GetFilePath(string stateHash)
