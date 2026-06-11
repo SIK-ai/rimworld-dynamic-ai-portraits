@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <AIP_ColonyStorybook>Colony Storybook</AIP_ColonyStorybook>
+  <AIP_MissingPanel>[Missing Panel: {0}]</AIP_MissingPanel>
+  <AIP_StoryChapterWritten>[Story Engine] Story chapter written to: {0}</AIP_StoryChapterWritten>
+  <AIP_QueueingPanel>[Story Engine] Queueing Panel: {0}</AIP_QueueingPanel>
+</LanguageData>

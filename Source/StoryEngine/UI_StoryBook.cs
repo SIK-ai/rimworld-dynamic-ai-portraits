@@ -24,6 +24,8 @@ namespace AIPortraits.StoryEngine
         private List<ContentElement> elements = new List<ContentElement>();
         private Dictionary<string, Texture2D> loadedTextures = new Dictionary<string, Texture2D>();
 
+        private string cachedColonyStorybookStr;
+
         public override Vector2 InitialSize { get { return new Vector2(850f, 650f); } }
 
         public UI_StoryBook()
@@ -32,6 +34,8 @@ namespace AIPortraits.StoryEngine
             this.forcePause = false;
             this.absorbInputAroundWindow = false;
             
+            cachedColonyStorybookStr = "AIP_ColonyStorybook".Translate();
+
             string docsDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             storyDir = Path.Combine(docsDir, "RimWorld Portraits", "Storybooks");
             
@@ -145,7 +149,7 @@ namespace AIPortraits.StoryEngine
         public override void DoWindowContents(Rect inRect)
         {
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), "Colony Storybook");
+            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), cachedColonyStorybookStr);
             Text.Font = GameFont.Small;
 
             Rect outRect = new Rect(inRect.x, inRect.y + 50f, inRect.width, inRect.height - 100f);
@@ -199,7 +203,7 @@ namespace AIPortraits.StoryEngine
                     {
                         Rect missingRect = new Rect(0f, currentY, elementWidth, 25f);
                         GUI.color = new Color(0.7f, 0.3f, 0.3f);
-                        Widgets.Label(missingRect, "[Missing Panel: " + Path.GetFileName(el.imagePath) + "]");
+                        Widgets.Label(missingRect, "AIP_MissingPanel".Translate(Path.GetFileName(el.imagePath)));
                         GUI.color = Color.white;
                         currentY += 25f;
                     }
