@@ -1305,14 +1305,22 @@ namespace AIPortraits
 
             // Footer
             Rect footer = new Rect(inRect.x, inRect.yMax - FooterH, inRect.width, FooterH);
-            float fBtnW = 130f;
+            float fBtnW = (footer.width - 12f) / 3f;
             Rect btnRefresh = new Rect(footer.x, footer.y + 3f, fBtnW, footer.height - 6f);
             Rect btnFolder  = new Rect(footer.x + fBtnW + 6f, footer.y + 3f, fBtnW, footer.height - 6f);
             Rect btnStop    = new Rect(footer.xMax - fBtnW, footer.y + 3f, fBtnW, footer.height - 6f);
 
+            TooltipHandler.TipRegion(btnRefresh, "Reload the gallery to find newly generated images or videos.");
             if (Widgets.ButtonText(btnRefresh, "\u21bb Refresh")) RefreshEntries();
+
+            TooltipHandler.TipRegion(btnFolder, "Open the local file explorer to view the saved gallery files.");
             if (Widgets.ButtonText(btnFolder,  "\ud83d\udcc1 Open Folder")) CacheManager.OpenPortraitFolder(pawn);
-            if (!string.IsNullOrEmpty(playingVideoPath) && Widgets.ButtonText(btnStop, "\u23f9 Stop Video")) StopGalleryVideo();
+
+            if (!string.IsNullOrEmpty(playingVideoPath))
+            {
+                TooltipHandler.TipRegion(btnStop, "Stop the currently playing gallery video.");
+                if (Widgets.ButtonText(btnStop, "\u23f9 Stop Video")) StopGalleryVideo();
+            }
 
             // Scroll area
             Rect scrollOuter = new Rect(inRect.x, inRect.y + HeaderH + 4f, inRect.width,
