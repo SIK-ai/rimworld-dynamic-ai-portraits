@@ -160,7 +160,7 @@ namespace AIPortraits.StoryEngine
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning("[Story Engine] Failed to read external RimLog: " + ex.Message);
+                    if (Prefs.DevMode) Log.Warning("[Story Engine] Failed to read external RimLog: " + ex.Message);
                 }
             }
         }

@@ -49,11 +49,11 @@ namespace AIPortraits.StoryEngine
                     GenerateComicPanels(jsonResponse, storyFile);
                 }
 
-                Log.Message("[Story Engine] Story chapter written to: " + storyFile);
+                if (Prefs.DevMode) Log.Message("[Story Engine] Story chapter written to: " + storyFile);
             }
             catch (Exception ex)
             {
-                Log.Error("[Story Engine] Failed to process story response: " + ex.Message);
+                if (Prefs.DevMode) Log.Error("[Story Engine] Failed to process story response: " + ex.Message);
             }
         }
 
@@ -122,7 +122,7 @@ namespace AIPortraits.StoryEngine
 
                 // Queue the image generation
                 string panelId = "Panel_" + panelIndex;
-                Log.Message("[Story Engine] Queueing Panel: " + fullPrompt);
+                if (Prefs.DevMode) Log.Message("[Story Engine] Queueing Panel: " + fullPrompt);
                 
                 // We don't have a state for the panel, so we pass a dummy or null state
                 AsyncAIClient.QueueCustomGeneration(fullPrompt, AIPortraitsMod.settings, null, null, (tex, bytes, prompt, err) => 

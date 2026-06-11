@@ -117,7 +117,7 @@ namespace AIPortraits.StoryEngine
                             }
                             catch (Exception ex)
                             {
-                                Log.Warning("[Story Engine] Failed to load comic panel texture: " + ex.Message);
+                                if (Prefs.DevMode) Log.Warning("[Story Engine] Failed to load comic panel texture: " + ex.Message);
                             }
                         }
                     }

@@ -60,7 +60,7 @@ namespace AIPortraits
                     string modelPath = ResolveModelPath(asmDir);
                     if (string.IsNullOrEmpty(modelPath) || !File.Exists(modelPath))
                     {
-                        Log.Warning("[Dynamic AI Portraits] u2netp model not found; falling back to legacy background remover.");
+                        if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] u2netp model not found; falling back to legacy background remover.");
                         return;
                     }
 
@@ -70,12 +70,12 @@ namespace AIPortraits
                     foreach (string k in session.InputMetadata.Keys) { inputName = k; break; }
                     initOk = !string.IsNullOrEmpty(inputName);
                     if (initOk)
-                        Log.Message("[Dynamic AI Portraits] u2netp ONNX background remover initialized.");
+                        if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] u2netp ONNX background remover initialized.");
                 }
                 catch (Exception ex)
                 {
                     initOk = false;
-                    Log.Warning("[Dynamic AI Portraits] u2netp init failed (" + ex.GetType().Name + ": " + ex.Message +
+                    if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] u2netp init failed (" + ex.GetType().Name + ": " + ex.Message +
                                 "); falling back to legacy background remover.");
                 }
             }
@@ -142,7 +142,7 @@ namespace AIPortraits
             }
             catch (Exception ex)
             {
-                Log.Warning("[Dynamic AI Portraits] u2netp Process failed (" + ex.Message + "); using legacy remover.");
+                if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] u2netp Process failed (" + ex.Message + "); using legacy remover.");
                 return BackgroundRemover.Process(source);
             }
         }

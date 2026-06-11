@@ -469,7 +469,7 @@ namespace AIPortraits
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("[Dynamic AI Portraits] Error loading gallery image " + file + ": " + ex.Message);
+                        if (Prefs.DevMode) Log.Error("[Dynamic AI Portraits] Error loading gallery image " + file + ": " + ex.Message);
                     }
                 }
             }
@@ -887,7 +887,7 @@ namespace AIPortraits
                 if (Widgets.ButtonText(dbgBtn, "Open Debug Log Folder"))
                 {
                     try { System.Diagnostics.Process.Start(DebugLog.LogFolder()); }
-                    catch (Exception ex) { Log.Warning("[Dynamic AI Portraits] Could not open debug log folder: " + ex.Message); }
+                    catch (Exception ex) { if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Could not open debug log folder: " + ex.Message); }
                 }
                 listing.Gap(2f);
                 Text.Font = GameFont.Tiny;
@@ -1168,7 +1168,7 @@ namespace AIPortraits
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning("[Dynamic AI Portraits] Failed to open folder: " + ex.Message);
+                    if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Failed to open folder: " + ex.Message);
                 }
             }
 
@@ -1472,7 +1472,7 @@ namespace AIPortraits
                                     }
                                     catch (Exception ex)
                                     {
-                                        Log.Error("[Dynamic AI Portraits] Failed to delete file: " + ex.Message);
+                                        if (Prefs.DevMode) Log.Error("[Dynamic AI Portraits] Failed to delete file: " + ex.Message);
                                     }
                                 },
                                 "No"
@@ -1631,7 +1631,7 @@ namespace AIPortraits
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("[Dynamic AI Portraits] Failed to update prompt text: " + ex.Message);
+                    if (Prefs.DevMode) Log.Error("[Dynamic AI Portraits] Failed to update prompt text: " + ex.Message);
                 }
             }
             GUI.enabled = true;
@@ -1996,7 +1996,7 @@ namespace AIPortraits
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("[Dynamic AI Portraits] Failed to save prompt text: " + ex.Message);
+                    if (Prefs.DevMode) Log.Error("[Dynamic AI Portraits] Failed to save prompt text: " + ex.Message);
                 }
             }
             GUI.enabled = true;
