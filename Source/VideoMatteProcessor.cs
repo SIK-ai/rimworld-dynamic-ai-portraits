@@ -68,19 +68,19 @@ namespace AIPortraits
                 if (Directory.Exists(staleDir))
                 {
                     try { Directory.Delete(staleDir, true); }
-                    catch (Exception ex) { Log.Warning("[Dynamic AI Portraits] Could not clear stale matte dir: " + ex.Message); }
+                    catch (Exception ex) { if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Could not clear stale matte dir: " + ex.Message); }
                 }
 
                 GameObject go = new GameObject("AIPortraits_VideoMatte");
                 UnityEngine.Object.DontDestroyOnLoad(go);
                 VideoMatteProcessor proc = go.AddComponent<VideoMatteProcessor>();
                 proc.Begin(mp4Path, delegate { lock (inProgress) { inProgress.Remove(mp4Path); } });
-                Log.Message("[Dynamic AI Portraits] Video matte queued (" + framing + "): " + Path.GetFileName(mp4Path));
+                if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Video matte queued (" + framing + "): " + Path.GetFileName(mp4Path));
             }
             catch (Exception ex)
             {
                 lock (inProgress) { inProgress.Remove(mp4Path); }
-                Log.Warning("[Dynamic AI Portraits] Video matte start failed: " + ex.Message);
+                if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Video matte start failed: " + ex.Message);
             }
         }
     }
@@ -146,7 +146,7 @@ namespace AIPortraits
             }
             catch (Exception ex)
             {
-                Log.Warning("[Dynamic AI Portraits] frame capture failed @" + frameIdx + ": " + ex.Message);
+                if (Prefs.DevMode) Log.WarningOnce("[Dynamic AI Portraits] frame capture failed: " + ex.Message, ex.Message.GetHashCode() ^ 82910);
             }
         }
 
@@ -158,7 +158,7 @@ namespace AIPortraits
 
         private void OnError(VideoPlayer src, string message)
         {
-            Log.Warning("[Dynamic AI Portraits] VideoPlayer error during matte: " + message);
+            if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] VideoPlayer error during matte: " + message);
             Finish();
         }
 
@@ -180,7 +180,7 @@ namespace AIPortraits
             // the leftover background to ~0.1%.
             int wpx = width, hpx = height;
             const byte AlphaFloor = 48;   // faint low-confidence alpha below this -> transparent
-            Log.Message("[Dynamic AI Portraits] Video matte START: " + n + " frames (per-frame, temporal window) -> " + outDir);
+            if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Video matte START: " + n + " frames (per-frame, temporal window) -> " + outDir);
             List<byte[]> alphas = new List<byte[]>(n);
             for (int i = 0; i < n; i++)
             {
@@ -206,7 +206,7 @@ namespace AIPortraits
                     }
                 }
                 alphas.Add(a);
-                if ((i % 24) == 0) Log.Message("[Dynamic AI Portraits] matte alpha pass " + i + "/" + n);
+                if ((i % 24) == 0) if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] matte alpha pass " + i + "/" + n);
                 yield return null;
             }
 
@@ -284,16 +284,16 @@ namespace AIPortraits
                     File.WriteAllBytes(Path.Combine(outDir, "f" + written.ToString("D5") + ".png"), png);
                     written++;
                 }
-                catch (Exception ex) { Log.Warning("[Dynamic AI Portraits] frame write failed: " + ex.Message); }
+                catch (Exception ex) { if (Prefs.DevMode) Log.WarningOnce("[Dynamic AI Portraits] frame write failed: " + ex.Message, ex.Message.GetHashCode() ^ 48192); }
 
-                if ((i % 24) == 0) Log.Message("[Dynamic AI Portraits] matte write pass " + i + "/" + n);
+                if ((i % 24) == 0) if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] matte write pass " + i + "/" + n);
                 yield return null;
             }
 
             double fps = (vp != null && vp.frameRate > 0f) ? vp.frameRate : 24.0;
             try { File.WriteAllText(Path.Combine(outDir, "manifest.txt"), written + "\n" + fps.ToString("0.###")); }
             catch { }
-            Log.Message("[Dynamic AI Portraits] Video matte complete: " + written + " frames -> " + outDir);
+            if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Video matte complete: " + written + " frames -> " + outDir);
             Finish();
         }
 

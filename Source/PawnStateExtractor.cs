@@ -686,7 +686,7 @@ namespace AIPortraits
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning("[Dynamic AI Portraits] Could not read ideology role: " + ex.Message);
+                    if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Could not read ideology role: " + ex.Message);
                 }
             }
 
@@ -701,7 +701,7 @@ namespace AIPortraits
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning("[Dynamic AI Portraits] Could not read royal title: " + ex.Message);
+                    if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Could not read royal title: " + ex.Message);
                 }
 
                 try
@@ -725,7 +725,7 @@ namespace AIPortraits
                 if (pawn.kindDef != null)
                     s.pawnKind = pawn.kindDef.label;
             }
-            catch (Exception) { }
+            catch (Exception ex) { if (Prefs.DevMode) Log.WarningOnce("[Dynamic AI Portraits] Failed to extract faction/kind: " + ex.Message, ex.Message.GetHashCode() ^ 77112); }
 
             // ── ROMANCE ──────────────────────────────────────────────────────────
             if (pawn.relations != null)
@@ -740,7 +740,7 @@ namespace AIPortraits
                         else if (r == "lover" || r == "fiance" || r == "fiancee") s.hasLover = true;
                     }
                 }
-                catch (Exception) { }
+                catch (Exception ex) { if (Prefs.DevMode) Log.WarningOnce("[Dynamic AI Portraits] Failed to extract romance: " + ex.Message, ex.Message.GetHashCode() ^ 77113); }
             }
 
             // ── CAPTIVITY (Prisoner / Slave) ─────────────────────────────────────
@@ -749,7 +749,7 @@ namespace AIPortraits
                 s.isPrisoner = pawn.IsPrisoner;
                 s.isSlave    = pawn.IsSlave;
             }
-            catch (Exception) { }
+            catch (Exception ex) { if (Prefs.DevMode) Log.WarningOnce("[Dynamic AI Portraits] Failed to extract captivity: " + ex.Message, ex.Message.GetHashCode() ^ 77114); }
 
             // ── ANOMALY: ghoul / mutant ──────────────────────────────────────────
             try
@@ -758,7 +758,7 @@ namespace AIPortraits
                     pawn.kindDef.defName.ToLower().Contains("ghoul"))
                     s.isGhoul = true;
             }
-            catch (Exception) { }
+            catch (Exception ex) { if (Prefs.DevMode) Log.WarningOnce("[Dynamic AI Portraits] Failed to extract anomaly status: " + ex.Message, ex.Message.GetHashCode() ^ 77115); }
 
             return s;
         }

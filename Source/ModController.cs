@@ -24,11 +24,11 @@ namespace AIPortraits
             try
             {
                 harmony.PatchAll();
-                Log.Message("[Dynamic AI Portraits] Initialized successfully. Harmony patches applied.");
+                if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Initialized successfully. Harmony patches applied.");
             }
             catch (System.Exception e)
             {
-                Log.Error("[Dynamic AI Portraits] Harmony PatchAll failed (mod still loads): " + e);
+                if (Prefs.DevMode) Log.Error("[Dynamic AI Portraits] Harmony PatchAll failed (mod still loads): " + e);
             }
         }
 

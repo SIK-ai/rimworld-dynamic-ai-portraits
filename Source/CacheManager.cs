@@ -42,7 +42,7 @@ namespace AIPortraits
             }
             catch (Exception ex)
             {
-                Log.Error("[Dynamic AI Portraits] Failed to load image from cache: " + ex.Message);
+                if (Prefs.DevMode) Log.Error("[Dynamic AI Portraits] Failed to load image from cache: " + ex.Message);
             }
             return null;
         }
@@ -55,7 +55,7 @@ namespace AIPortraits
             }
             catch (Exception ex)
             {
-                Log.Error("[Dynamic AI Portraits] Failed to write image to cache: " + ex.Message);
+                if (Prefs.DevMode) Log.Error("[Dynamic AI Portraits] Failed to write image to cache: " + ex.Message);
             }
         }
 
@@ -90,11 +90,11 @@ namespace AIPortraits
                     try
                     {
                         Directory.Move(oldPath, newPath);
-                        Log.Message("[Dynamic AI Portraits] Migrated portrait directory from " + oldPath + " to " + newPath);
+                        if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Migrated portrait directory from " + oldPath + " to " + newPath);
                     }
                     catch (Exception ex)
                     {
-                        Log.Warning("[Dynamic AI Portraits] Failed to migrate directory from " + oldPath + " to " + newPath + ": " + ex.Message);
+                        if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Failed to migrate directory from " + oldPath + " to " + newPath + ": " + ex.Message);
                     }
                 }
                 else
@@ -108,11 +108,11 @@ namespace AIPortraits
                             if (!File.Exists(dest)) File.Move(file, dest);
                         }
                         Directory.Delete(oldPath, true);
-                        Log.Message("[Dynamic AI Portraits] Merged old portrait directory " + oldPath + " into " + newPath);
+                        if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Merged old portrait directory " + oldPath + " into " + newPath);
                     }
                     catch (Exception ex)
                     {
-                        Log.Warning("[Dynamic AI Portraits] Failed to merge directory from " + oldPath + " to " + newPath + ": " + ex.Message);
+                        if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Failed to merge directory from " + oldPath + " to " + newPath + ": " + ex.Message);
                     }
                 }
             }
@@ -131,12 +131,12 @@ namespace AIPortraits
         {
             if (pawn == null)
             {
-                Log.Warning("[Dynamic AI Portraits] SavePortraitToDisk: pawn is null.");
+                if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] SavePortraitToDisk: pawn is null.");
                 return null;
             }
             if (bytes == null || bytes.Length == 0)
             {
-                Log.Warning("[Dynamic AI Portraits] SavePortraitToDisk: bytes are null or empty.");
+                if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] SavePortraitToDisk: bytes are null or empty.");
                 return null;
             }
 
@@ -151,12 +151,12 @@ namespace AIPortraits
                 string path = Path.Combine(dir, file);
 
                 File.WriteAllBytes(path, bytes);
-                Log.Message("[Dynamic AI Portraits] Portrait saved to: " + path);
+                if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Portrait saved to: " + path);
                 return path;
             }
             catch (Exception ex)
             {
-                Log.Error("[Dynamic AI Portraits] Failed to save portrait to disk: " + ex.Message);
+                if (Prefs.DevMode) Log.Error("[Dynamic AI Portraits] Failed to save portrait to disk: " + ex.Message);
                 return null;
             }
         }
@@ -172,7 +172,7 @@ namespace AIPortraits
             }
             catch (Exception ex)
             {
-                Log.Warning("[Dynamic AI Portraits] Failed to open folder in explorer: " + ex.Message);
+                if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Failed to open folder in explorer: " + ex.Message);
             }
         }
 
@@ -202,7 +202,7 @@ namespace AIPortraits
             }
             catch (Exception ex)
             {
-                Log.Warning("[Dynamic AI Portraits] Failed to open path '" + path + "': " + ex.Message);
+                if (Prefs.DevMode) Log.Warning("[Dynamic AI Portraits] Failed to open path '" + path + "': " + ex.Message);
             }
         }
 
