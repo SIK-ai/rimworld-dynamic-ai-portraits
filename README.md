@@ -11,8 +11,10 @@ Generates AI portraits and looping animated previews of your colonists that refl
 - **Per-pawn framing** — portrait, full-body shot, or special themed scene; each cached independently.
 - **Animated Looping Previews** — Powered by **Google Veo 3.1 Lite**, converting static portraits into 4-second looping videos.
 - **Colony Storybook & Comic Generator** — Aggregates in-game play logs, battles, tales, and desktop `rimlog.txt` logs. Generates narrative novel chapters and comic book panel layouts via Gemini. Includes an in-game illustrated reader.
-- **Optional Gemini Flash prompt engineering** — LLM rewrites pawn data into a creative image prompt.
+- **Optional Gemini 3.1 Flash Lite prompt engineering** — LLM rewrites pawn data into a creative image prompt.
 - **ModSettings Controls** — Adjust horizontal offset, vertical offset, portrait scale, and toggle helmet exclusion directly from the settings panel.
+- **Opt-in Debug Mode** — structured per-session logging that bookends game start / clean-shutdown, for backtracking issues.
+- **Per-image settings + combined reference image** — generation settings can be tuned per image, and matched gear sprites are stitched into a single reference image for the backend.
 - **Refresh button on the overlay** — Regenerate any portrait in one click.
 - **Pawn Gallery** — Browse saved portraits and video loops, set active states, copy prompts, and delete saved files.
 - **Prompt Preview tab** — Inspect exactly what is sent to the image generation and LLM APIs.
@@ -147,12 +149,12 @@ Switching framing triggers a new generation under a separate cache key, so each 
 
 ---
 
-## Optional: Gemini Flash Prompt Engineering
+## Optional: Gemini 3.1 Flash Lite Prompt Engineering
 
-In API Settings → **Prompt Generation** section, switch from `No — Compiled Template` to `Gemini Flash Lite` (or a `Gemma 4` model — **26B** or **31B**). The mod will send pawn metadata to the model, which rewrites it into a creative, optimized image prompt before sending to your image backend.
+In API Settings → **Prompt Generation** section, switch from `No — Compiled Template` to `Gemini 3.1 Flash Lite` (or a `Gemma 4` model — **26B** or **31B**). The mod will send pawn metadata to the model, which rewrites it into a creative, optimized image prompt before sending to your image backend.
 
 - Free Google AI Studio key works (same key as Imagen if you're already using it)
-- Costs ~$0.0001 per call on Gemini Flash Lite (essentially free)
+- Costs ~$0.0001 per call on Gemini 3.1 Flash Lite (essentially free)
 - Falls back to the built-in template if Gemini fails
 - Visible in the **Prompt Preview** tab — shows the actual LLM output
 
