@@ -1255,6 +1255,7 @@ namespace AIPortraits
             {
                 GUI.color = new Color(0.5f, 0.9f, 1f);
             }
+            TooltipHandler.TipRegion(dynamicBtnRect, "Revert to using automatically generated dynamic portraits for this framing, clearing any manually locked image.");
             if (Widgets.ButtonText(dynamicBtnRect, "Use Dynamic Portrait"))
             {
                 if (activePortraits.ContainsKey(activeKey))
