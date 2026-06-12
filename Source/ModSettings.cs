@@ -334,6 +334,8 @@ namespace AIPortraits
 
         private Pawn lastCachedPawn = null;
         private List<SavedPortrait> cachedSavedPortraits = new List<SavedPortrait>();
+        private float nextDiskCheckTime = -1f;
+        private List<SavedPortrait> currentFramingPortraits = new List<SavedPortrait>();
 
         private void RefreshPawnPortraitsCache(Pawn pawn)
         {
@@ -1133,21 +1135,27 @@ namespace AIPortraits
             else
             {
                 // Check if file count changed on disk to auto-refresh (excluding reference images)
-                string dir = CacheManager.GetPortraitSaveDirectory(selectedPawn);
-                int diskCount = 0;
-                if (Directory.Exists(dir))
+                if (UnityEngine.Time.realtimeSinceStartup > nextDiskCheckTime)
                 {
-                    foreach (string file in Directory.GetFiles(dir, "*.png"))
+                    nextDiskCheckTime = UnityEngine.Time.realtimeSinceStartup + 1f;
+                    string dir = CacheManager.GetPortraitSaveDirectory(selectedPawn);
+                    int diskCount = 0;
+                    if (Directory.Exists(dir))
                     {
-                        if (!file.EndsWith("_ref_gear.png") && !file.EndsWith("_ref_portrait.png"))
+                        string[] files = Directory.GetFiles(dir, "*.png");
+                        for (int i = 0; i < files.Length; i++)
                         {
-                            diskCount++;
+                            string file = files[i];
+                            if (!file.EndsWith("_ref_gear.png") && !file.EndsWith("_ref_portrait.png"))
+                            {
+                                diskCount++;
+                            }
                         }
                     }
-                }
-                if (diskCount != cachedSavedPortraits.Count)
-                {
-                    RefreshPawnPortraitsCache(selectedPawn);
+                    if (diskCount != cachedSavedPortraits.Count)
+                    {
+                        RefreshPawnPortraitsCache(selectedPawn);
+                    }
                 }
             }
 
@@ -1280,20 +1288,18 @@ namespace AIPortraits
             // Grid of Images Scrollview
             Rect gridScrollRect = new Rect(gridAreaRect.x, gridAreaRect.y + 115f, gridAreaRect.width, gridAreaRect.height - 115f);
 
-            // Group portraits by framing Name
-            var groupedPortraits = new Dictionary<string, List<SavedPortrait>>();
-            groupedPortraits["portrait"] = new List<SavedPortrait>();
-            groupedPortraits["bodyshot"] = new List<SavedPortrait>();
-            groupedPortraits["special"] = new List<SavedPortrait>();
-
-            foreach (var sp in cachedSavedPortraits)
+            // Gather portraits for current framing to avoid dictionary GC spikes
+            currentFramingPortraits.Clear();
+            for (int i = 0; i < cachedSavedPortraits.Count; i++)
             {
-                if (!groupedPortraits.ContainsKey(sp.framingName))
-                    groupedPortraits[sp.framingName] = new List<SavedPortrait>();
-                groupedPortraits[sp.framingName].Add(sp);
+                SavedPortrait sp = cachedSavedPortraits[i];
+                if (sp.framingName == currentFraming)
+                {
+                    currentFramingPortraits.Add(sp);
+                }
             }
 
-            int activeGroupCount = groupedPortraits.ContainsKey(currentFraming) ? groupedPortraits[currentFraming].Count : 0;
+            int activeGroupCount = currentFramingPortraits.Count;
             if (activeGroupCount == 0)
             {
                 string framingFriendly = currentFraming == "portrait" ? "portrait" : (currentFraming == "bodyshot" ? "full body shot" : "special");
@@ -1308,15 +1314,11 @@ namespace AIPortraits
 
                 // Calculate total height needed for the selected framing
                 float totalHeight = 0f;
-                foreach (var kvp in groupedPortraits)
+                if (currentFramingPortraits.Count > 0)
                 {
-                    if (kvp.Key != currentFraming) continue;
-                    if (kvp.Value.Count > 0)
-                    {
-                        totalHeight += 30f; // Header height
-                        int rows = Mathf.CeilToInt((float)kvp.Value.Count / cols);
-                        totalHeight += rows * (cardH + margin);
-                    }
+                    totalHeight += 30f; // Header height
+                    int rows = Mathf.CeilToInt((float)currentFramingPortraits.Count / cols);
+                    totalHeight += rows * (cardH + margin);
                 }
 
                 Rect viewRectRight = new Rect(0f, 0f, gridScrollRect.width - 24f, totalHeight + 10f);
@@ -1324,23 +1326,20 @@ namespace AIPortraits
                 Widgets.BeginScrollView(gridScrollRect, ref rightScrollPosition, viewRectRight);
                 float curY = 0f;
 
-                foreach (var kvp in groupedPortraits)
+                if (currentFramingPortraits.Count > 0)
                 {
-                    if (kvp.Key != currentFraming) continue;
-                    if (kvp.Value.Count == 0) continue;
-
                     string headerLabel = "";
-                    if (kvp.Key == "portrait") headerLabel = "Portraits (1:1)";
-                    else if (kvp.Key == "bodyshot") headerLabel = "Full Body Shots (3:4)";
-                    else if (kvp.Key == "special") headerLabel = "Special Shots (4:3)";
-                    else headerLabel = kvp.Key;
+                    if (currentFraming == "portrait") headerLabel = "Portraits (1:1)";
+                    else if (currentFraming == "bodyshot") headerLabel = "Full Body Shots (3:4)";
+                    else if (currentFraming == "special") headerLabel = "Special Shots (4:3)";
+                    else headerLabel = currentFraming;
 
                     Widgets.Label(new Rect(0f, curY, viewRectRight.width, 25f), "<b>" + headerLabel + "</b>");
                     curY += 30f;
 
-                    for (int i = 0; i < kvp.Value.Count; i++)
+                    for (int i = 0; i < currentFramingPortraits.Count; i++)
                     {
-                        SavedPortrait sp = kvp.Value[i];
+                        SavedPortrait sp = currentFramingPortraits[i];
                         int r = i / cols;
                         int c = i % cols;
 
@@ -1721,18 +1720,24 @@ namespace AIPortraits
             }
             else
             {
-                string scanDir = CacheManager.GetPortraitSaveDirectory(selectedPawn);
-                int diskCount = 0;
-                if (Directory.Exists(scanDir))
+                if (UnityEngine.Time.realtimeSinceStartup > nextDiskCheckTime)
                 {
-                    foreach (string f in Directory.GetFiles(scanDir, "*.png"))
+                    nextDiskCheckTime = UnityEngine.Time.realtimeSinceStartup + 1f;
+                    string scanDir = CacheManager.GetPortraitSaveDirectory(selectedPawn);
+                    int diskCount = 0;
+                    if (Directory.Exists(scanDir))
                     {
-                        if (!f.EndsWith("_ref_gear.png") && !f.EndsWith("_ref_portrait.png"))
-                            diskCount++;
+                        string[] files = Directory.GetFiles(scanDir, "*.png");
+                        for (int i = 0; i < files.Length; i++)
+                        {
+                            string f = files[i];
+                            if (!f.EndsWith("_ref_gear.png") && !f.EndsWith("_ref_portrait.png"))
+                                diskCount++;
+                        }
                     }
+                    if (diskCount != cachedSavedPortraits.Count)
+                        RefreshPawnPortraitsCache(selectedPawn);
                 }
-                if (diskCount != cachedSavedPortraits.Count)
-                    RefreshPawnPortraitsCache(selectedPawn);
             }
 
             // ── LEFT sidebar: colonist list ──────────────────────────────────────
