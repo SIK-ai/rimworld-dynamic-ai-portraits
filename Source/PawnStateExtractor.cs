@@ -221,6 +221,8 @@ namespace AIPortraits
                 // Xenotype
                 if (pawn.genes.Xenotype != null)
                     s.xenotype = pawn.genes.Xenotype.label;
+                else if (pawn.def != null && pawn.def.GetType().Name == "ThingDef_AlienRace" && Verse.ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                    s.xenotype = pawn.def.label;
                 else
                     s.xenotype = "human";
 
@@ -271,7 +273,14 @@ namespace AIPortraits
             }
             else
             {
-                s.xenotype = "human";
+                if (pawn.def != null && pawn.def.GetType().Name == "ThingDef_AlienRace" && Verse.ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                {
+                    s.xenotype = pawn.def.label;
+                }
+                else
+                {
+                    s.xenotype = "human";
+                }
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
