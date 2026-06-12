@@ -1,0 +1,3 @@
+## 2026-06-12 - ModSettings UI GC Spikes Fixed
+**Learning:** In Unity's OnGUI (like RimWorld ModSettings), performing disk I/O (like Directory.GetFiles) every frame, and creating new generic collections (new Dictionary, new List) inside the loop, generates massive GC garbage that blocks the main thread and causes severe micro-stutters.
+**Action:** Added a 1.0 second Time.realtimeSinceStartup rate limiter to Directory.GetFiles disk polling. Replaced the dynamically created groupedPortraits Dictionary with a cached class-level List, and replaced foreach loops with for loops to prevent enumerator allocation.
