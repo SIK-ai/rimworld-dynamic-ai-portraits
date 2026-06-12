@@ -340,7 +340,7 @@ namespace AIPortraits
                         }
                         catch (Exception ex)
                         {
-                            Log.Error("[Dynamic AI Portraits] Failed to load locked portrait from " + lockedPath + ": " + ex.Message);
+                            Log.ErrorOnce("[Dynamic AI Portraits] Failed to load locked portrait from " + lockedPath + ": " + ex.Message, ("[Dynamic AI Portraits] Failed to load locked portrait from " + lockedPath + ": " + ex.Message).GetHashCode());
                         }
                     }
                     else
@@ -558,7 +558,8 @@ namespace AIPortraits
             }
 
             string positivePrompt = PromptCompiler.CompilePositivePrompt(state, AIPortraitsMod.settings, continuityToken);
-            Log.Message("[Dynamic AI Portraits] PROMPT for " + pawn.LabelShortCap + " (" + framing + "):\n" + positivePrompt);
+            if (Prefs.DevMode)
+                Log.Message("[Dynamic AI Portraits] PROMPT for " + pawn.LabelShortCap + " (" + framing + "):\n" + positivePrompt);
 
             // When "reference portrait image" is on for this image, feed the pawn's existing
             // portrait to the generator as an img2img reference (continuity). Default: on for
@@ -610,7 +611,7 @@ namespace AIPortraits
                         }
                         catch (Exception ex)
                         {
-                            Log.Error("[Dynamic AI Portraits] Failed to save prompt text or references to disk: " + ex.Message);
+                            Log.ErrorOnce("[Dynamic AI Portraits] Failed to save prompt text or references to disk: " + ex.Message, ("[Dynamic AI Portraits] Failed to save prompt text or references to disk: " + ex.Message).GetHashCode());
                         }
                     }
 
@@ -687,7 +688,8 @@ namespace AIPortraits
                 state.refPortrait   = GetRefPortrait(pawn, framing);
             }
 
-            Log.Message("[Dynamic AI Portraits] CUSTOM PROMPT for " + pawn.LabelShortCap + " (" + framing + "):\n" + customPrompt);
+            if (Prefs.DevMode)
+                Log.Message("[Dynamic AI Portraits] CUSTOM PROMPT for " + pawn.LabelShortCap + " (" + framing + "):\n" + customPrompt);
 
             // "reference portrait image" -> feed the existing portrait as an img2img reference.
             byte[] portraitBytes = null;
@@ -737,7 +739,7 @@ namespace AIPortraits
                         }
                         catch (Exception ex)
                         {
-                            Log.Error("[Dynamic AI Portraits] Failed to save custom prompt text or references to disk: " + ex.Message);
+                            Log.ErrorOnce("[Dynamic AI Portraits] Failed to save custom prompt text or references to disk: " + ex.Message, ("[Dynamic AI Portraits] Failed to save custom prompt text or references to disk: " + ex.Message).GetHashCode());
                         }
                     }
 
@@ -838,14 +840,15 @@ namespace AIPortraits
                 {
                     videoStatus[key] = GenerationStatus.Error;
                     videoError[key] = err;
-                    Log.Error("[Dynamic AI Portraits] Veo Video Generation Error: " + err);
+                    Log.ErrorOnce("[Dynamic AI Portraits] Veo Video Generation Error: " + err, ("[Dynamic AI Portraits] Veo Video Generation Error: " + err).GetHashCode());
                     DebugLog.Log("FSM", "video GEN ERROR key=" + key + " -> Error: " + err);
                 }
                 else
                 {
                     videoStatus.Remove(key);
                     videoError.Remove(key);
-                    Log.Message("[Dynamic AI Portraits] Veo Video Generation Succeeded for " + pawn.LabelShortCap);
+                    if (Prefs.DevMode)
+                        Log.Message("[Dynamic AI Portraits] Veo Video Generation Succeeded for " + pawn.LabelShortCap);
                     DebugLog.Log("FSM", "video GEN done key=" + key + " -> Idle  file=" + (string.IsNullOrEmpty(videoPath) ? "?" : System.IO.Path.GetFileName(videoPath)));
                     // Kick off background removal immediately so it runs while the player is
                     // still here, rather than waiting until the clip is next drawn. No-op for
@@ -1192,7 +1195,7 @@ namespace AIPortraits
             }
             catch (Exception ex)
             {
-                Log.Error("[Dynamic AI Portraits] Failed to start video playback: " + ex.Message);
+                Log.ErrorOnce("[Dynamic AI Portraits] Failed to start video playback: " + ex.Message, ("[Dynamic AI Portraits] Failed to start video playback: " + ex.Message).GetHashCode());
                 StopPlayback();
             }
         }
@@ -1463,7 +1466,7 @@ namespace AIPortraits
             }
             catch (Exception ex)
             {
-                Log.Error("[Dynamic AI Portraits] Gallery video playback error: " + ex.Message);
+                Log.ErrorOnce("[Dynamic AI Portraits] Gallery video playback error: " + ex.Message, ("[Dynamic AI Portraits] Gallery video playback error: " + ex.Message).GetHashCode());
                 StopGalleryVideo();
             }
         }
