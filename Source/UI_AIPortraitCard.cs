@@ -1310,9 +1310,17 @@ namespace AIPortraits
             Rect btnFolder  = new Rect(footer.x + fBtnW + 6f, footer.y + 3f, fBtnW, footer.height - 6f);
             Rect btnStop    = new Rect(footer.xMax - fBtnW, footer.y + 3f, fBtnW, footer.height - 6f);
 
+            TooltipHandler.TipRegion(btnRefresh, "Reload the gallery to find newly generated portraits or videos.");
             if (Widgets.ButtonText(btnRefresh, "\u21bb Refresh")) RefreshEntries();
+
+            TooltipHandler.TipRegion(btnFolder, "Open the physical folder on your computer where these files are saved.");
             if (Widgets.ButtonText(btnFolder,  "\ud83d\udcc1 Open Folder")) CacheManager.OpenPortraitFolder(pawn);
-            if (!string.IsNullOrEmpty(playingVideoPath) && Widgets.ButtonText(btnStop, "\u23f9 Stop Video")) StopGalleryVideo();
+
+            if (!string.IsNullOrEmpty(playingVideoPath))
+            {
+                TooltipHandler.TipRegion(btnStop, "Stop the currently playing video.");
+                if (Widgets.ButtonText(btnStop, "\u23f9 Stop Video")) StopGalleryVideo();
+            }
 
             // Scroll area
             Rect scrollOuter = new Rect(inRect.x, inRect.y + HeaderH + 4f, inRect.width,
