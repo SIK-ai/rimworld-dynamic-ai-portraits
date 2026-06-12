@@ -511,12 +511,19 @@ namespace AIPortraits
         [HarmonyPrefix]
         public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
                 {
-                    return false; // Skip appending draw requests!
+                    if (PromptCompiler.IsHeadgear(___apparel))
+                    {
+                        return false; // Skip appending draw requests!
+                    }
                 }
+            }
+            catch (System.Exception ex)
+            {
+                Verse.Log.ErrorOnce("[Dynamic AI Portraits] Patch_PawnRenderNode_Apparel_AppendRequests error: " + ex.Message, ("[Dynamic AI Portraits] Patch_PawnRenderNode_Apparel_AppendRequests error: " + ex.Message).GetHashCode());
             }
             return true;
         }
