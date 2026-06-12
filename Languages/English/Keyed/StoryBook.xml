@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+    <AIPortraits.StoryBookTitle>Colony Storybook</AIPortraits.StoryBookTitle>
+    <AIPortraits.StoryBookNoStories>No stories generated yet. Enable the Story Engine in Mod Settings and wait for a day to pass.</AIPortraits.StoryBookNoStories>
+    <AIPortraits.StoryBookNoFiles>No story files found in {0}</AIPortraits.StoryBookNoFiles>
+    <AIPortraits.StoryBookLoadError>Error loading story: {0}</AIPortraits.StoryBookLoadError>
+    <AIPortraits.StoryBookMissingPanel>[Missing Panel: {0}]</AIPortraits.StoryBookMissingPanel>
+    <AIPortraits.StoryBookOpenFolder>Open Folder</AIPortraits.StoryBookOpenFolder>
+    <AIPortraits.StoryBookReloadStory>Reload Story</AIPortraits.StoryBookReloadStory>
+    <AIPortraits.StoryBookFailedToLoadComicPanel>[Story Engine] Failed to load comic panel texture: {0}</AIPortraits.StoryBookFailedToLoadComicPanel>
+</LanguageData>
