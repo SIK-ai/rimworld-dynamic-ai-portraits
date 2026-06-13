@@ -9,6 +9,17 @@ namespace AIPortraits
     // ─────────────────────────────────────────────────────────────────────────────
     // PATCH — Draw portrait overlay above the inspect pane, ONLY when no tab is open
     // ─────────────────────────────────────────────────────────────────────────────
+    [StaticConstructorOnStartup]
+    public static class PatchTranslations
+    {
+        public static readonly string MakingAlive = "AIPortraits.MakingAlive".Translate();
+        public static readonly string VeoError = "AIPortraits.VeoError".Translate();
+        public static readonly string ClickToAnimate = "AIPortraits.ClickToAnimate".Translate();
+        public static readonly string Painting = "AIPortraits.Painting".Translate();
+        public static readonly string Error = "AIPortraits.Error".Translate();
+        public static readonly string NoPortrait = "AIPortraits.NoPortrait".Translate();
+    }
+
     [HarmonyPatch(typeof(MainTabWindow_Inspect), "ExtraOnGUI")]
     public static class Patch_MainTabWindow_Inspect_ExtraOnGUI
     {
@@ -142,7 +153,7 @@ namespace AIPortraits
                         Widgets.DrawBoxSolid(portraitRect, new Color(0f, 0f, 0f, 0.4f));
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Making alive...");
+                        Widgets.Label(portraitRect, PatchTranslations.MakingAlive);
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                     }
@@ -152,7 +163,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? "Veo Error"));
+                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? PatchTranslations.VeoError));
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                         Text.Font = GameFont.Small;
@@ -163,7 +174,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.LowerCenter;
                         Text.Font = GameFont.Tiny;
                         GUI.color = new Color(0.6f, 0.85f, 1f, 0.9f);
-                        Widgets.Label(portraitRect, "Click \u21bb to animate");
+                        Widgets.Label(portraitRect, PatchTranslations.ClickToAnimate);
                         GUI.color = Color.white;
                         Text.Font = GameFont.Small;
                         Text.Anchor = TextAnchor.UpperLeft;
@@ -188,18 +199,18 @@ namespace AIPortraits
                     if (status == GenerationStatus.Generating)
                     {
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Painting...");
+                        Widgets.Label(portraitRect, PatchTranslations.Painting);
                     }
                     else if (status == GenerationStatus.Error)
                     {
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (error ?? "Error"));
+                        Widgets.Label(portraitRect, "\u2716 " + (error ?? PatchTranslations.Error));
                     }
                     else
                     {
                         GUI.color = new Color(0.45f, 0.45f, 0.45f);
-                        Widgets.Label(portraitRect, "No portrait\nClick \u21BB to generate");
+                        Widgets.Label(portraitRect, PatchTranslations.NoPortrait);
                     }
                     GUI.color = Color.white;
                     Text.Anchor = TextAnchor.UpperLeft;

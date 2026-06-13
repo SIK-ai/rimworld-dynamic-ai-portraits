@@ -1259,6 +1259,16 @@ namespace AIPortraits
 
         public override Vector2 InitialSize { get { return new Vector2(700f, 560f); } }
 
+        [StaticConstructorOnStartup]
+        private static class GalleryTranslations
+        {
+            public static readonly string GalleryTitle = "AIPortraits.GalleryTitle".Translate();
+            public static readonly string GalleryEmpty = "AIPortraits.GalleryEmpty".Translate();
+            public static readonly string Play = "AIPortraits.Play".Translate();
+            public static readonly string Video = "AIPortraits.Video".Translate();
+            public static readonly string Image = "AIPortraits.Image".Translate();
+        }
+
         public Dialog_PawnGallery(Pawn pawn)
         {
             this.pawn  = pawn;
@@ -1299,7 +1309,7 @@ namespace AIPortraits
             Rect header = new Rect(inRect.x, inRect.y, inRect.width, HeaderH);
             Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.MiddleLeft;
             GUI.color = new Color(0.9f, 0.85f, 1f);
-            Widgets.Label(header, "  \ud83c\udfac  " + pawn.LabelShortCap + "  \u2014  Gallery  (" + entries.Count + ")");
+            Widgets.Label(header, "  \ud83c\udfac  " + pawn.LabelShortCap + "  \u2014  " + GalleryTranslations.GalleryTitle + "  (" + entries.Count + ")");
             GUI.color = Color.white;
             Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
 
@@ -1321,7 +1331,7 @@ namespace AIPortraits
             if (entries.Count == 0)
             {
                 Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.55f, 0.55f, 0.55f);
-                Widgets.Label(scrollOuter, "No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.");
+                Widgets.Label(scrollOuter, GalleryTranslations.GalleryEmpty);
                 GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
                 return;
             }
@@ -1386,13 +1396,13 @@ namespace AIPortraits
                     Widgets.DrawBoxSolid(imgArea, new Color(0.04f, 0.04f, 0.09f, 1f));
                     Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.MiddleCenter;
                     GUI.color = new Color(0.45f, 0.65f, 1f, 0.9f);
-                    Widgets.Label(imgArea, "\ud83c\udfac\n\u25b6 Play");
+                    Widgets.Label(imgArea, "\ud83c\udfac\n\u25b6 " + GalleryTranslations.Play);
                     GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
                 }
 
                 Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
                 GUI.color = new Color(0.5f, 0.8f, 1f);
-                Widgets.Label(labelArea, "VIDEO");
+                Widgets.Label(labelArea, GalleryTranslations.Video);
                 GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
             }
             else
@@ -1422,7 +1432,7 @@ namespace AIPortraits
 
                 Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
                 GUI.color = new Color(0.55f, 0.9f, 0.55f);
-                Widgets.Label(labelArea, "IMAGE");
+                Widgets.Label(labelArea, GalleryTranslations.Image);
                 GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
             }
 

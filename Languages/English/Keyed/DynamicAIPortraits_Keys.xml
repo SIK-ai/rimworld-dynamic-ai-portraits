@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+    <AIPortraits.MakingAlive>Making alive...</AIPortraits.MakingAlive>
+    <AIPortraits.VeoError>Veo Error</AIPortraits.VeoError>
+    <AIPortraits.ClickToAnimate>Click &#x21bb; to animate</AIPortraits.ClickToAnimate>
+    <AIPortraits.Painting>Painting...</AIPortraits.Painting>
+    <AIPortraits.Error>Error</AIPortraits.Error>
+    <AIPortraits.NoPortrait>No portrait&#x000A;Click &#x21bb; to generate</AIPortraits.NoPortrait>
+    <AIPortraits.GalleryTitle>Gallery</AIPortraits.GalleryTitle>
+    <AIPortraits.GalleryEmpty>No saved portraits or videos yet.&#x000A;Generate portraits and use the Gallery to see them here.</AIPortraits.GalleryEmpty>
+    <AIPortraits.Play>Play</AIPortraits.Play>
+    <AIPortraits.Video>VIDEO</AIPortraits.Video>
+    <AIPortraits.Image>IMAGE</AIPortraits.Image>
+</LanguageData>
