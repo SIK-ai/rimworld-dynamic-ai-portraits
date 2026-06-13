@@ -707,9 +707,16 @@ namespace AIPortraits
                 try
                 {
                     // GetPsylinkLevel exists as an extension; fall back to entropy if missing
-                    Hediff psylinkHediff = pawn.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.PsychicAmplifier);
-                    if (psylinkHediff != null)
-                        s.psylinkLevel = (int)psylinkHediff.Severity;
+                    if (ModLister.GetActiveModWithIdentifier("Ludeon.RimWorld.Royalty") != null)
+                    {
+                        HediffDef psylinkDef = DefDatabase<HediffDef>.GetNamedSilentFail("PsychicAmplifier");
+                        if (psylinkDef != null)
+                        {
+                            Hediff psylinkHediff = pawn.health.hediffSet.GetFirstHediffOfDef(psylinkDef);
+                            if (psylinkHediff != null)
+                                s.psylinkLevel = (int)psylinkHediff.Severity;
+                        }
+                    }
                 }
                 catch (Exception)
                 {
