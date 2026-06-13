@@ -218,7 +218,11 @@ namespace AIPortraits.StoryEngine
             // Footer actions
             Rect footerRect = new Rect(inRect.x, inRect.yMax - 40f, inRect.width, 30f);
             
-            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, 150f, 30f), "Open Folder"))
+            float numButtons = 2f;
+            float spacing = 10f;
+            float buttonWidth = (footerRect.width - (spacing * (numButtons - 1))) / numButtons;
+
+            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, buttonWidth, 30f), "Open Folder"))
             {
                 if (Directory.Exists(storyDir))
                 {
@@ -226,7 +230,7 @@ namespace AIPortraits.StoryEngine
                 }
             }
 
-            if (Widgets.ButtonText(new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f), "Reload Story"))
+            if (Widgets.ButtonText(new Rect(footerRect.x + buttonWidth + spacing, footerRect.y, buttonWidth, 30f), "Reload Story"))
             {
                 LoadLatestStory();
             }
