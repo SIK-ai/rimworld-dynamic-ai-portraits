@@ -249,7 +249,7 @@ namespace AIPortraits
                 else
                 {
                     string errBody = (request.downloadHandler != null) ? request.downloadHandler.text : "";
-                    callback(null, "HTTP Error " + request.responseCode + " " + request.error + " - " + errBody);
+                    callback(null, SanitizeLog("HTTP Error " + request.responseCode + " " + request.error + " - " + errBody, AIPortraitsMod.settings));
                 }
             }
         }
@@ -514,7 +514,7 @@ namespace AIPortraits
 
                 if (!IsSuccess(request))
                 {
-                    callback(null, null, null, "Pollinations API Error: " + request.error);
+                    callback(null, null, null, SanitizeLog("Pollinations API Error: " + request.error, AIPortraitsMod.settings));
                     yield break;
                 }
 
@@ -1832,7 +1832,7 @@ namespace AIPortraits
 
                 if (!IsSuccess(request))
                 {
-                    callback(null, "Failed to download video file: " + request.error);
+                    callback(null, SanitizeLog("Failed to download video file: " + request.error, AIPortraitsMod.settings));
                     yield break;
                 }
 
