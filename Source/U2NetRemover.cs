@@ -49,7 +49,7 @@ namespace AIPortraits
                 {
                     // Help Mono's P/Invoke find the native onnxruntime.dll that ships next to our managed DLL.
                     string asmDir = null;
-                    try { asmDir = Path.GetDirectoryName(typeof(U2NetRemover).Assembly.Location); } catch { }
+                    try { asmDir = Path.GetDirectoryName(typeof(U2NetRemover).Assembly.Location); } catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Ignored exception locating assembly dir: " + ex, 14214); }
                     if (!string.IsNullOrEmpty(asmDir))
                     {
                         SetDllDirectory(asmDir);
@@ -70,7 +70,7 @@ namespace AIPortraits
                     foreach (string k in session.InputMetadata.Keys) { inputName = k; break; }
                     initOk = !string.IsNullOrEmpty(inputName);
                     if (initOk)
-                        Log.Message("[Dynamic AI Portraits] u2netp ONNX background remover initialized.");
+                        if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] u2netp ONNX background remover initialized.");
                 }
                 catch (Exception ex)
                 {

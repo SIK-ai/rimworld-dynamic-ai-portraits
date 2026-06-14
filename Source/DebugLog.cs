@@ -37,7 +37,7 @@ namespace AIPortraits
             get
             {
                 try { return AIPortraitsMod.settings != null && AIPortraitsMod.settings.debugMode; }
-                catch { return false; }
+                catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Ignored exception checking DevMode: " + ex, 14216); return false; }
             }
         }
 
@@ -107,7 +107,7 @@ namespace AIPortraits
         private static string SafeOnnx()
         {
             try { return U2NetRemover.Available.ToString(); }
-            catch { return "?"; }
+            catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Ignored exception getting safe onnx status: " + ex, 14218); return "?"; }
         }
 
         // ── internals (all called under `gate`) ──────────────────────────────────────
@@ -131,7 +131,7 @@ namespace AIPortraits
                 File.AppendAllText(sessionFile, "... [debug log size cap reached; further entries suppressed] ..." + Environment.NewLine);
         }
 
-        private static void TryWrite(string line) { try { WriteRaw(line); } catch { } }
+        private static void TryWrite(string line) { try { WriteRaw(line); } catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Ignored exception TryWrite: " + ex, 14219); } }
 
         private static void Prune(string dir)
         {
@@ -141,7 +141,7 @@ namespace AIPortraits
                 files.Sort();   // names are timestamp-sortable
                 while (files.Count > KeepSessions)
                 {
-                    try { File.Delete(files[0]); } catch { }
+                    try { File.Delete(files[0]); } catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Ignored exception deleting log file: " + ex, 14220); }
                     files.RemoveAt(0);
                 }
             }
