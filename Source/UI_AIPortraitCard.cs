@@ -1284,8 +1284,9 @@ namespace AIPortraits
             // Newest first
             files.Sort((a, b) => System.IO.File.GetLastWriteTime(b).CompareTo(System.IO.File.GetLastWriteTime(a)));
 
-            foreach (string f in files)
+            for (int i = 0; i < files.Count; i++)
             {
+                string f = files[i];
                 bool vid = f.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase);
                 GalleryEntry entry = new GalleryEntry { path = f, isVideo = vid };
                 if (vid) entry.thumbLoaded = true; // Videos don't have texture thumbnails loaded via ImageConversion
@@ -1480,9 +1481,12 @@ namespace AIPortraits
         {
             base.PostClose();
             StopGalleryVideo();
-            foreach (var e in entries)
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var e = entries[i];
                 if (!e.isVideo && e.thumb != null)
                     UnityEngine.Object.Destroy(e.thumb);
+            }
             entries.Clear();
         }
     }
