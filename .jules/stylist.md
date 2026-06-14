@@ -1,0 +1,3 @@
+## 2026-06-14 - Dynamic layout and native hover states
+**Learning:** Hardcoded pixel sizes for horizontal elements break responsiveness when window sizes change or new buttons are added. To calculate proportional widths correctly, use `(container.width - (spacing * (numElements - 1))) / numElements`. Manual hover highlighting using `Mouse.IsOver` is error-prone and less idiomatic; always use `Widgets.DrawHighlightIfMouseover` instead for robust hover states.
+**Action:** Replaced absolute pixel coordinates in `UI_AIPortraitCard.cs` gallery footer with dynamic proportional widths, and replaced manual `Mouse.IsOver(tile)` hover with `Widgets.DrawHighlightIfMouseover(tile)`.

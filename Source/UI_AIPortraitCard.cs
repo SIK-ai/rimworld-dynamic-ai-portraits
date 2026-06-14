@@ -1305,10 +1305,13 @@ namespace AIPortraits
 
             // Footer
             Rect footer = new Rect(inRect.x, inRect.yMax - FooterH, inRect.width, FooterH);
-            float fBtnW = 130f;
+            int numBtns = !string.IsNullOrEmpty(playingVideoPath) ? 3 : 2;
+            float spacing = 6f;
+            float fBtnW = (footer.width - (spacing * (numBtns - 1))) / numBtns;
+
             Rect btnRefresh = new Rect(footer.x, footer.y + 3f, fBtnW, footer.height - 6f);
-            Rect btnFolder  = new Rect(footer.x + fBtnW + 6f, footer.y + 3f, fBtnW, footer.height - 6f);
-            Rect btnStop    = new Rect(footer.xMax - fBtnW, footer.y + 3f, fBtnW, footer.height - 6f);
+            Rect btnFolder  = new Rect(btnRefresh.xMax + spacing, footer.y + 3f, fBtnW, footer.height - 6f);
+            Rect btnStop    = new Rect(btnFolder.xMax + spacing, footer.y + 3f, fBtnW, footer.height - 6f);
 
             if (Widgets.ButtonText(btnRefresh, "\u21bb Refresh")) RefreshEntries();
             if (Widgets.ButtonText(btnFolder,  "\ud83d\udcc1 Open Folder")) CacheManager.OpenPortraitFolder(pawn);
@@ -1427,11 +1430,8 @@ namespace AIPortraits
             }
 
             // Hover + tooltip
-            if (Mouse.IsOver(tile))
-            {
-                Widgets.DrawHighlight(tile);
-                TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
-            }
+            Widgets.DrawHighlightIfMouseover(tile);
+            TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
 
             // Click
             if (Widgets.ButtonInvisible(tile))
