@@ -1,0 +1,4 @@
+## $(date +%Y-%m-%d) - Prevent API key leakage in UnityWebRequest error handling
+**Vulnerability:** API keys were being appended as query parameters to URLs for network requests (`UnityWebRequest`). When these requests failed, the resulting `request.error` or exception logs would often contain the full URL, inadvertently leaking the API keys into logs or user-facing error messages.
+**Learning:** `UnityWebRequest.error` is not inherently safe and can include sensitive query parameters or URL paths. Redaction must be explicitly applied to the error string itself before it is logged, propagated through callbacks, or displayed to the user.
+**Prevention:** Implement a centralized sanitization mechanism (e.g., `SanitizeLog`) and consistently apply it to all error messages and logs derived from network request failures. If a method does not have access to the global settings containing the keys, pass the specific key as a parameter solely for redaction purposes.
