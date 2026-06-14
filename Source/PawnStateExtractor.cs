@@ -197,7 +197,7 @@ namespace AIPortraits
                 }
 
                 // Tattoo (Ideology DLC) — pawn.style?.FaceTattoo, pawn.style?.BodyTattoo
-                if (pawn.style != null)
+                if (ModLister.GetActiveModWithIdentifier("Ludeon.RimWorld.Ideology") != null && pawn.style != null)
                 {
                     List<string> tattoos = new List<string>();
                     if (pawn.style.FaceTattoo != null && pawn.style.FaceTattoo.defName != "NoTattoo_Face")
@@ -216,7 +216,7 @@ namespace AIPortraits
             }
 
             // ── XENOTYPE & GENES ──────────────────────────────────────────────────
-            if (pawn.genes != null)
+            if (ModLister.GetActiveModWithIdentifier("Ludeon.RimWorld.Biotech") != null && pawn.genes != null)
             {
                 // Xenotype
                 if (pawn.genes.Xenotype != null)
@@ -672,7 +672,7 @@ namespace AIPortraits
             }
 
             // ── IDEOLOGY ─────────────────────────────────────────────────────────
-            if (pawn.ideo != null && pawn.ideo.Ideo != null)
+            if (ModLister.GetActiveModWithIdentifier("Ludeon.RimWorld.Ideology") != null && pawn.ideo != null && pawn.ideo.Ideo != null)
             {
                 Ideo ideo = pawn.ideo.Ideo;
                 s.ideologyName = ideo.name;
@@ -691,7 +691,7 @@ namespace AIPortraits
             }
 
             // ── ROYALTY DLC — title + psylink ────────────────────────────────────
-            if (pawn.royalty != null)
+            if (ModLister.GetActiveModWithIdentifier("Ludeon.RimWorld.Royalty") != null && pawn.royalty != null)
             {
                 try
                 {
@@ -754,9 +754,12 @@ namespace AIPortraits
             // ── ANOMALY: ghoul / mutant ──────────────────────────────────────────
             try
             {
-                if (pawn.kindDef != null && pawn.kindDef.defName != null &&
-                    pawn.kindDef.defName.ToLower().Contains("ghoul"))
-                    s.isGhoul = true;
+                if (ModLister.GetActiveModWithIdentifier("Ludeon.RimWorld.Anomaly") != null)
+                {
+                    if (pawn.kindDef != null && pawn.kindDef.defName != null &&
+                        pawn.kindDef.defName.ToLower().Contains("ghoul"))
+                        s.isGhoul = true;
+                }
             }
             catch (Exception) { }
 
