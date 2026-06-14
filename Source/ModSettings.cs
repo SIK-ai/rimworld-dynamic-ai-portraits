@@ -2003,7 +2003,9 @@ namespace AIPortraits
             ry += 38f;
 
             // Last actually sent (foldout)
-            if (Widgets.ButtonText(new Rect(0f, ry, 24f, 22f), promptEngShowLastSent ? "-" : "+"))
+            Rect lastSentToggleRect = new Rect(0f, ry, 24f, 22f);
+            TooltipHandler.TipRegion(lastSentToggleRect, promptEngShowLastSent ? "Collapse Last actually sent" : "Expand Last actually sent");
+            if (Widgets.ButtonText(lastSentToggleRect, promptEngShowLastSent ? "-" : "+"))
                 promptEngShowLastSent = !promptEngShowLastSent;
             Widgets.Label(new Rect(28f, ry, rw - 28f, 22f), "<b>Last actually sent</b>"
                 + (lastActualFile != null ? "  (" + Path.GetFileName(lastActualFile) + ")" : ""));
@@ -2062,7 +2064,9 @@ namespace AIPortraits
             // LLM system instruction (foldout, only when LLM mode on)
             if (useLLMPrompt)
             {
-                if (Widgets.ButtonText(new Rect(0f, ry, 24f, 22f), promptEngShowLlmSystem ? "-" : "+"))
+                Rect llmToggleRect = new Rect(0f, ry, 24f, 22f);
+                TooltipHandler.TipRegion(llmToggleRect, promptEngShowLlmSystem ? "Collapse LLM system instruction" : "Expand LLM system instruction");
+                if (Widgets.ButtonText(llmToggleRect, promptEngShowLlmSystem ? "-" : "+"))
                     promptEngShowLlmSystem = !promptEngShowLlmSystem;
                 Widgets.Label(new Rect(28f, ry, rw - 28f, 22f), "<b>LLM system instruction</b>");
                 ry += 26f;
