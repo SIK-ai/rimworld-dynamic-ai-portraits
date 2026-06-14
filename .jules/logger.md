@@ -1,0 +1,3 @@
+## 2026-06-14 - Wrap unconditional Log.Message and use Log.WarningOnce
+**Observation:** Unconditional logs spamming console. Many `catch { }` blocks swallow exceptions silently, and using `Log.Warning` directly inside loops or properties causes major console spam.
+**Action:** Replaced unconditional `Log.Message` with `if (Verse.Prefs.DevMode) Log.Message` throughout `Source/`. Updated silent catch blocks `catch { }` to explicitly catch `Exception ex` and write out `Log.WarningOnce("[Dynamic AI Portraits] Ignored exception: " + ex, ("IgnoredException" + ex.StackTrace).GetHashCode())` so that repeated logs in tight loops won't ruin performance while preserving context.

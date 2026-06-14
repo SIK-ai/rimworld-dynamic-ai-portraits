@@ -47,14 +47,14 @@ namespace AIPortraits
             // Standard compiled-template path
             string positivePrompt = PromptCompiler.CompilePositivePrompt(state, settings, continuityToken);
             string negativePrompt = PromptCompiler.CompileNegativePrompt(settings, state != null ? state.framing : "portrait");
-            Log.Message("[Dynamic AI Portraits] Prompt: " + positivePrompt);
+            if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Prompt: " + positivePrompt);
             DispatchImageBackend(positivePrompt, negativePrompt, settings, state, portraitBytes, callback);
         }
 
         public static void QueueCustomGeneration(string customPrompt, AIPortraitsSettings settings, PawnState state, byte[] portraitBytes, PortraitCallback callback)
         {
             string negativePrompt = PromptCompiler.CompileNegativePrompt(settings, state != null ? state.framing : "portrait");
-            Log.Message("[Dynamic AI Portraits] Custom Prompt: " + customPrompt);
+            if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Custom Prompt: " + customPrompt);
             DispatchImageBackend(customPrompt, negativePrompt, settings, state, portraitBytes, callback);
         }
 
@@ -75,7 +75,7 @@ namespace AIPortraits
                              bt == BackendType.DeepInfra || bt == BackendType.HuggingFace);
             if (needsKey && string.IsNullOrEmpty((settings.CurrentApiKey ?? "").Trim()))
             {
-                Log.Message("[Dynamic AI Portraits] No API key for " + bt + " — using free Pollinations.");
+                if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] No API key for " + bt + " — using free Pollinations.");
                 DebugLog.Log("API", "image: no key for " + bt + " -> fallback Pollinations");
                 CoroutineRunner.Instance.StartCoroutine(GeneratePollinations(positivePrompt, settings, state, callback));
                 return;
@@ -307,7 +307,7 @@ namespace AIPortraits
                 request.SetRequestHeader("Content-Type", "application/json");
                 request.timeout = 30;
 
-                Log.Message("[Dynamic AI Portraits] Calling " + modelLogName + " for " + (state.name ?? "pawn") + "...");
+                if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Calling " + modelLogName + " for " + (state.name ?? "pawn") + "...");
                 yield return request.SendWebRequest();
 
                 if (IsSuccess(request))
@@ -331,7 +331,7 @@ namespace AIPortraits
                         while (generatedPrompt.Contains("  ")) generatedPrompt = generatedPrompt.Replace("  ", " ");
                         generatedPrompt = generatedPrompt.Trim();
 
-                        Log.Message("[Dynamic AI Portraits] LLM prompt: " + generatedPrompt);
+                        if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] LLM prompt: " + generatedPrompt);
                     }
                     else
                     {
@@ -404,8 +404,9 @@ namespace AIPortraits
                                         sb.Append((char)code);
                                         idx += 4;
                                     }
-                                    catch
+                                    catch (Exception ex)
                                     {
+                                        Log.WarningOnce("[Dynamic AI Portraits] Ignored exception parsing unicode: " + ex, 14231);
                                         sb.Append('u');
                                     }
                                 }
@@ -662,7 +663,7 @@ namespace AIPortraits
                 }
                 request.timeout = RequestTimeoutSeconds;
 
-                Log.Message(SanitizeLog("[Dynamic AI Portraits] Google AI URL: " + url, settings));
+                if (Verse.Prefs.DevMode) Log.Message(SanitizeLog("[Dynamic AI Portraits] Google AI URL: " + url, settings));
 
                 yield return request.SendWebRequest();
 
@@ -673,7 +674,7 @@ namespace AIPortraits
                 }
 
                 string text = request.downloadHandler.text;
-                Log.Message(SanitizeLog("[Dynamic AI Portraits] Google AI raw response (first 300): " + Truncate(text, 300), settings));
+                if (Verse.Prefs.DevMode) Log.Message(SanitizeLog("[Dynamic AI Portraits] Google AI raw response (first 300): " + Truncate(text, 300), settings));
 
                 try
                 {
@@ -883,7 +884,7 @@ namespace AIPortraits
                 request.SetRequestHeader("Authorization", "Bearer " + apiToken);
                 request.timeout = RequestTimeoutSeconds;
 
-                Log.Message("[Dynamic AI Portraits] DeepInfra URL: " + url);
+                if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] DeepInfra URL: " + url);
                 yield return request.SendWebRequest();
 
                 if (!IsSuccess(request))
@@ -966,7 +967,7 @@ namespace AIPortraits
                 // Local server can be slow on first generation (model load). Allow 5 min.
                 request.timeout = 300;
 
-                Log.Message("[Dynamic AI Portraits] Local A1111 URL: " + url);
+                if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Local A1111 URL: " + url);
 
                 yield return request.SendWebRequest();
 
@@ -1064,7 +1065,7 @@ namespace AIPortraits
                 request.SetRequestHeader("Authorization", "Bearer " + apiToken);
                 request.timeout = RequestTimeoutSeconds;
 
-                Log.Message("[Dynamic AI Portraits] Calling Cloudflare bria-rmbg-1.4 for background removal...");
+                if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Calling Cloudflare bria-rmbg-1.4 for background removal...");
                 yield return request.SendWebRequest();
 
                 if (!IsSuccess(request))
@@ -1119,7 +1120,7 @@ namespace AIPortraits
                         if (BackgroundRemover.IsMonoBackground(temp))
                         {
                             shouldRemoveBg = true;
-                            Log.Message("[Dynamic AI Portraits] Detected mono-colored background in special photoshoot. Enabling background removal.");
+                            if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Detected mono-colored background in special photoshoot. Enabling background removal.");
                         }
                     }
                     UnityEngine.Object.Destroy(temp);
@@ -1678,7 +1679,7 @@ namespace AIPortraits
                 request.SetRequestHeader("Content-Type", "application/json");
                 request.timeout = 60;
 
-                Log.Message("[Dynamic AI Portraits] Initiating Veo Video for " + pawn.LabelShortCap + " (" + framing + ")...");
+                if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Initiating Veo Video for " + pawn.LabelShortCap + " (" + framing + ")...");
                 yield return request.SendWebRequest();
 
                 if (!IsSuccess(request))
@@ -1709,7 +1710,7 @@ namespace AIPortraits
                 }
 
                 string operationName = text.Substring(openQuote + 1, closeQuote - openQuote - 1);
-                Log.Message("[Dynamic AI Portraits] Veo operation started: " + operationName + ". Polling status...");
+                if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Veo operation started: " + operationName + ". Polling status...");
 
                 yield return CoroutineRunner.Instance.StartCoroutine(PollVeoOperation(operationName, apiKey, delegate(string videoUri, string pollErr)
                 {
@@ -1732,7 +1733,7 @@ namespace AIPortraits
                                 try
                                 {
                                     System.IO.File.WriteAllBytes(videoPath, videoBytes);
-                                    Log.Message("[Dynamic AI Portraits] Saved generated Veo video to: " + videoPath);
+                                    if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Saved generated Veo video to: " + videoPath);
 
                                     string dir = CacheManager.GetPortraitSaveDirectory(pawn);
                                     string ts = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
@@ -1764,7 +1765,7 @@ namespace AIPortraits
             {
                 yield return new WaitForSeconds(10f);
                 attempts++;
-                Log.Message("[Dynamic AI Portraits] Veo poll attempt " + attempts + "/" + maxAttempts + "...");
+                if (Verse.Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Veo poll attempt " + attempts + "/" + maxAttempts + "...");
 
                 using (UnityWebRequest request = UnityWebRequest.Get(url))
                 {
