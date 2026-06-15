@@ -1,0 +1,3 @@
+## 2026-06-15 - Wrap PawnRenderNode_Apparel_AppendRequests Prefix in try-catch
+**Learning:** Returning `false` in a Prefix is dangerous because if the code throws an exception before reaching the `return false` or `return true` statement, the game can fail to properly process the method, especially affecting other mods. Adding a `try-catch` block around the prefix logic ensures that even if it fails, it will catch the exception and fall back to returning `true`, continuing the normal method execution and preventing a crash or unintended behavior.
+**Action:** Wrapped the body of `Patch_PawnRenderNode_Apparel_AppendRequests.Prefix` in a `try...catch` block, returning `true` in case of an exception.
