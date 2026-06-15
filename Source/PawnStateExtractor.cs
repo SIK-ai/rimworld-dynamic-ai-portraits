@@ -221,6 +221,8 @@ namespace AIPortraits
                 // Xenotype
                 if (pawn.genes.Xenotype != null)
                     s.xenotype = pawn.genes.Xenotype.label;
+                else if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null && pawn.def != null && pawn.def.defName != "Human")
+                    s.xenotype = pawn.def.label;
                 else
                     s.xenotype = "human";
 
@@ -271,7 +273,10 @@ namespace AIPortraits
             }
             else
             {
-                s.xenotype = "human";
+                if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null && pawn.def != null && pawn.def.defName != "Human")
+                    s.xenotype = pawn.def.label;
+                else
+                    s.xenotype = "human";
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
@@ -691,7 +696,7 @@ namespace AIPortraits
             }
 
             // ── ROYALTY DLC — title + psylink ────────────────────────────────────
-            if (pawn.royalty != null)
+            if (pawn.royalty != null && ModLister.GetActiveModWithIdentifier("ludeon.rimworld.royalty") != null)
             {
                 try
                 {
@@ -707,9 +712,12 @@ namespace AIPortraits
                 try
                 {
                     // GetPsylinkLevel exists as an extension; fall back to entropy if missing
-                    Hediff psylinkHediff = pawn.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.PsychicAmplifier);
-                    if (psylinkHediff != null)
-                        s.psylinkLevel = (int)psylinkHediff.Severity;
+                    if (HediffDefOf.PsychicAmplifier != null)
+                    {
+                        Hediff psylinkHediff = pawn.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.PsychicAmplifier);
+                        if (psylinkHediff != null)
+                            s.psylinkLevel = (int)psylinkHediff.Severity;
+                    }
                 }
                 catch (Exception)
                 {
