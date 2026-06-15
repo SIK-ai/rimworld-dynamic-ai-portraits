@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
-using System.Linq;
 using Verse;
 using RimWorld;
 
@@ -21,6 +20,16 @@ namespace AIPortraits.StoryEngine
         private static HashSet<LogEntry> processedBattleLogIds = new HashSet<LogEntry>();
         private static HashSet<int> processedTaleIds = new HashSet<int>();
         private static bool initialized = false;
+
+        // Cached collections for GC-free operations
+        private static HashSet<LogEntry> currentPlayLogEntries = new HashSet<LogEntry>();
+        private static HashSet<LogEntry> currentBattleEntries = new HashSet<LogEntry>();
+        private static HashSet<int> currentTaleIds = new HashSet<int>();
+
+        // Static predicates for RemoveWhere to prevent delegate allocations
+        private static readonly Predicate<LogEntry> PlayLogRemovePredicate = entry => !currentPlayLogEntries.Contains(entry);
+        private static readonly Predicate<LogEntry> BattleLogRemovePredicate = entry => !currentBattleEntries.Contains(entry);
+        private static readonly Predicate<int> TaleRemovePredicate = taleId => !currentTaleIds.Contains(taleId);
 
         public static void Reset()
         {
@@ -83,10 +92,17 @@ namespace AIPortraits.StoryEngine
             if (Find.PlayLog != null)
             {
                 // Prune old entries to prevent memory leak
-                processedPlayLogIds.IntersectWith(Find.PlayLog.AllEntries);
-
-                foreach (var entry in Find.PlayLog.AllEntries)
+                currentPlayLogEntries.Clear();
+                var playLogs = Find.PlayLog.AllEntries;
+                for (int i = 0; i < playLogs.Count; i++)
                 {
+                    currentPlayLogEntries.Add(playLogs[i]);
+                }
+                processedPlayLogIds.RemoveWhere(PlayLogRemovePredicate);
+
+                for (int i = 0; i < playLogs.Count; i++)
+                {
+                    var entry = playLogs[i];
                     if (!processedPlayLogIds.Contains(entry))
                     {
                         AddLogEvent(string.Format("Interaction/Event: {0}", entry.ToGameStringFromPOV(null, false)));
@@ -98,20 +114,24 @@ namespace AIPortraits.StoryEngine
             if (Find.BattleLog != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentBattleEntries = new HashSet<LogEntry>();
-                foreach (var battle in Find.BattleLog.Battles)
+                currentBattleEntries.Clear();
+                var battles = Find.BattleLog.Battles;
+                for (int i = 0; i < battles.Count; i++)
                 {
-                    foreach (var entry in battle.Entries)
+                    var battle = battles[i];
+                    for (int j = 0; j < battle.Entries.Count; j++)
                     {
-                        currentBattleEntries.Add(entry);
+                        currentBattleEntries.Add(battle.Entries[j]);
                     }
                 }
-                processedBattleLogIds.IntersectWith(currentBattleEntries);
+                processedBattleLogIds.RemoveWhere(BattleLogRemovePredicate);
 
-                foreach (var battle in Find.BattleLog.Battles)
+                for (int i = 0; i < battles.Count; i++)
                 {
-                    foreach (var entry in battle.Entries)
+                    var battle = battles[i];
+                    for (int j = 0; j < battle.Entries.Count; j++)
                     {
+                        var entry = battle.Entries[j];
                         if (!processedBattleLogIds.Contains(entry))
                         {
                             AddLogEvent(string.Format("Combat: {0}", entry.ToGameStringFromPOV(null, false)));
@@ -124,11 +144,17 @@ namespace AIPortraits.StoryEngine
             if (Find.TaleManager != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentTaleIds = new HashSet<int>(Find.TaleManager.AllTalesListForReading.Select(t => t.id));
-                processedTaleIds.IntersectWith(currentTaleIds);
-
-                foreach (var tale in Find.TaleManager.AllTalesListForReading)
+                currentTaleIds.Clear();
+                var tales = Find.TaleManager.AllTalesListForReading;
+                for (int i = 0; i < tales.Count; i++)
                 {
+                    currentTaleIds.Add(tales[i].id);
+                }
+                processedTaleIds.RemoveWhere(TaleRemovePredicate);
+
+                for (int i = 0; i < tales.Count; i++)
+                {
+                    var tale = tales[i];
                     if (!processedTaleIds.Contains(tale.id))
                     {
                         AddLogEvent(string.Format("Tale (Major Event): {0}", tale.ToString()));
