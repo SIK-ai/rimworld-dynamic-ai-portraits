@@ -1068,18 +1068,25 @@ namespace AIPortraits
 
         private static void DrawButton(Rect rect, string label, Color bgColor, string tooltip)
         {
-            // Hover brightness boost (Jules-bot palette/add-hover-states)
-            if (Mouse.IsOver(rect))
-            {
-                bgColor.r += 0.1f;
-                bgColor.g += 0.1f;
-                bgColor.b += 0.1f;
-            }
             Widgets.DrawBoxSolid(rect, bgColor);
+            Widgets.DrawHighlightIfMouseover(rect);
             GUI.color = new Color(1f, 1f, 1f, 0.15f); Widgets.DrawBox(rect, 1); GUI.color = Color.white;
-            Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(rect, label);
-            Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+
+            GameFont prevFont = Text.Font;
+            TextAnchor prevAnchor = Text.Anchor;
+
+            try
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(rect, label);
+            }
+            finally
+            {
+                Text.Font = prevFont;
+                Text.Anchor = prevAnchor;
+            }
+
             TooltipHandler.TipRegion(rect, tooltip);
         }
 
