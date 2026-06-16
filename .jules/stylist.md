@@ -1,0 +1,3 @@
+## 2026-06-16 - Refactored UI_StoryBook Layout and Readability
+**Learning:** Hardcoded pixel widths break responsiveness on differently sized screens, and changing Text.Anchor without reverting it leads to weird alignment bugs down the line. Moreover, plain Widgets.ButtonText without hovers/tooltips degrades usability.
+**Action:** Replaced absolute button widths with `footerRect.width * 0.2f`. Safely centered "Colony Storybook" title and missing panel warning using `try...finally` blocks for `Text.Anchor`. Finally, wrapped the footer buttons with `Widgets.DrawHighlightIfMouseover` and `TooltipHandler.TipRegion` to provide hover feedback and accessibility tooltips.
