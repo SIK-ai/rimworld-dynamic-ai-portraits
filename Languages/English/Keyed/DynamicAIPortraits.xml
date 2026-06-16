@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <StoryEngine_ColonyStorybook>Colony Storybook</StoryEngine_ColonyStorybook>
+  <StoryEngine_NoStoriesYet>No stories generated yet. Enable the Story Engine in Mod Settings and wait for a day to pass.</StoryEngine_NoStoriesYet>
+  <StoryEngine_NoStoryFilesFound>No story files found in {0}</StoryEngine_NoStoryFilesFound>
+  <StoryEngine_ErrorLoadingStory>Error loading story: {0}</StoryEngine_ErrorLoadingStory>
+  <StoryEngine_MissingPanel>[Missing Panel: {0}]</StoryEngine_MissingPanel>
+  <StoryEngine_OpenFolder>Open Folder</StoryEngine_OpenFolder>
+  <StoryEngine_ReloadStory>Reload Story</StoryEngine_ReloadStory>
+</LanguageData>
