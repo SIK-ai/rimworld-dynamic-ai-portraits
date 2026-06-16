@@ -216,7 +216,7 @@ namespace AIPortraits
             }
 
             // ── XENOTYPE & GENES ──────────────────────────────────────────────────
-            if (pawn.genes != null)
+            if (ModsConfig.BiotechActive && pawn.genes != null)
             {
                 // Xenotype
                 if (pawn.genes.Xenotype != null)
@@ -672,7 +672,7 @@ namespace AIPortraits
             }
 
             // ── IDEOLOGY ─────────────────────────────────────────────────────────
-            if (pawn.ideo != null && pawn.ideo.Ideo != null)
+            if (ModsConfig.IdeologyActive && pawn.ideo != null && pawn.ideo.Ideo != null)
             {
                 Ideo ideo = pawn.ideo.Ideo;
                 s.ideologyName = ideo.name;
@@ -691,7 +691,7 @@ namespace AIPortraits
             }
 
             // ── ROYALTY DLC — title + psylink ────────────────────────────────────
-            if (pawn.royalty != null)
+            if (ModsConfig.RoyaltyActive && pawn.royalty != null)
             {
                 try
                 {
@@ -752,13 +752,16 @@ namespace AIPortraits
             catch (Exception) { }
 
             // ── ANOMALY: ghoul / mutant ──────────────────────────────────────────
-            try
+            if (ModsConfig.AnomalyActive)
             {
-                if (pawn.kindDef != null && pawn.kindDef.defName != null &&
-                    pawn.kindDef.defName.ToLower().Contains("ghoul"))
-                    s.isGhoul = true;
+                try
+                {
+                    if (pawn.kindDef != null && pawn.kindDef.defName != null &&
+                        pawn.kindDef.defName.ToLower().Contains("ghoul"))
+                        s.isGhoul = true;
+                }
+                catch (Exception) { }
             }
-            catch (Exception) { }
 
             return s;
         }
