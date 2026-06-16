@@ -1,0 +1,3 @@
+## 2024-05-24 - Prefix compatibility safety for PawnRenderNode_Apparel.AppendRequests
+**Action:** Wrapped the logic in `Patch_PawnRenderNode_Apparel_AppendRequests.Prefix` with a `try...catch` block.
+**Learning:** Any prefix that occasionally returns `false` (which prevents the original method from running) is inherently fragile because an unhandled exception inside the prefix could cause the prefix to abort unexpectedly without properly bypassing or allowing the original execution flow. By catching exceptions and returning `true` as a fallback, we ensure that the core RimWorld rendering logic always proceeds if our mod's check encounters an error, preventing unexpected downstream rendering failures or crashes.
