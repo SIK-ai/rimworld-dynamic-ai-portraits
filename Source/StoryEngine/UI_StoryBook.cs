@@ -145,7 +145,16 @@ namespace AIPortraits.StoryEngine
         public override void DoWindowContents(Rect inRect)
         {
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), "Colony Storybook");
+            TextAnchor originalAnchor = Text.Anchor;
+            try
+            {
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), "Colony Storybook");
+            }
+            finally
+            {
+                Text.Anchor = originalAnchor;
+            }
             Text.Font = GameFont.Small;
 
             Rect outRect = new Rect(inRect.x, inRect.y + 50f, inRect.width, inRect.height - 100f);
@@ -199,7 +208,16 @@ namespace AIPortraits.StoryEngine
                     {
                         Rect missingRect = new Rect(0f, currentY, elementWidth, 25f);
                         GUI.color = new Color(0.7f, 0.3f, 0.3f);
-                        Widgets.Label(missingRect, "[Missing Panel: " + Path.GetFileName(el.imagePath) + "]");
+                        TextAnchor oldAnchor = Text.Anchor;
+                        try
+                        {
+                            Text.Anchor = TextAnchor.MiddleCenter;
+                            Widgets.Label(missingRect, "[Missing Panel: " + Path.GetFileName(el.imagePath) + "]");
+                        }
+                        finally
+                        {
+                            Text.Anchor = oldAnchor;
+                        }
                         GUI.color = Color.white;
                         currentY += 25f;
                     }
@@ -218,7 +236,12 @@ namespace AIPortraits.StoryEngine
             // Footer actions
             Rect footerRect = new Rect(inRect.x, inRect.yMax - 40f, inRect.width, 30f);
             
-            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, 150f, 30f), "Open Folder"))
+            float buttonWidth = footerRect.width * 0.2f;
+
+            Rect openFolderRect = new Rect(footerRect.x, footerRect.y, buttonWidth, 30f);
+            Widgets.DrawHighlightIfMouseover(openFolderRect);
+            TooltipHandler.TipRegion(openFolderRect, "Open the folder where stories are saved");
+            if (Widgets.ButtonText(openFolderRect, "Open Folder"))
             {
                 if (Directory.Exists(storyDir))
                 {
@@ -226,7 +249,10 @@ namespace AIPortraits.StoryEngine
                 }
             }
 
-            if (Widgets.ButtonText(new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f), "Reload Story"))
+            Rect reloadRect = new Rect(footerRect.x + buttonWidth + 10f, footerRect.y, buttonWidth, 30f);
+            Widgets.DrawHighlightIfMouseover(reloadRect);
+            TooltipHandler.TipRegion(reloadRect, "Reload the latest story");
+            if (Widgets.ButtonText(reloadRect, "Reload Story"))
             {
                 LoadLatestStory();
             }
