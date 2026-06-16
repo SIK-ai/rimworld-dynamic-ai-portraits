@@ -17,17 +17,16 @@ namespace AIPortraits.StoryEngine
 
         public override void GameComponentTick()
         {
+            if (Find.TickManager.TicksGame % 2000 != 0) return;
+
             base.GameComponentTick();
             
             if (AIPortraitsMod.settings == null || !AIPortraitsMod.settings.enableStoryEngine)
                 return;
 
             // Run once every 2000 ticks (~30 seconds of normal speed) to avoid heavy polling
-            if (Find.TickManager.TicksGame % 2000 == 0)
-            {
-                StoryLogTracker.PollNativeLogs();
-                StoryLogTracker.PollExternalLogs();
-            }
+            StoryLogTracker.PollNativeLogs();
+            StoryLogTracker.PollExternalLogs();
 
             // Check if we should generate the story (e.g. at midnight)
             if (Find.TickManager.TicksGame % 60000 == 0) // Once per in-game day (60k ticks)
