@@ -12,7 +12,7 @@ Generates AI portraits and looping animated previews of your colonists that refl
 - **Animated Looping Previews** — Powered by **Google Veo 3.1 Lite**, converting static portraits into 4-second looping videos.
 - **Colony Storybook & Comic Generator** — Aggregates in-game play logs, battles, tales, and desktop `rimlog.txt` logs. Generates narrative novel chapters and comic book panel layouts via Gemini. Includes an in-game illustrated reader.
 - **Optional Gemini Flash prompt engineering** — LLM rewrites pawn data into a creative image prompt.
-- **ModSettings Controls** — Adjust horizontal offset, vertical offset, portrait scale, and toggle helmet exclusion directly from the settings panel.
+- **ModSettings Controls** — Adjust horizontal offset, vertical offset, portrait scale, toggle helmet exclusion, ideology integration, and gear reference sheets directly from the settings panel.
 - **Refresh button on the overlay** — Regenerate any portrait in one click.
 - **Pawn Gallery** — Browse saved portraits and video loops, set active states, copy prompts, and delete saved files.
 - **Prompt Preview tab** — Inspect exactly what is sent to the image generation and LLM APIs.
@@ -56,7 +56,7 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 ### 💎 Google Imagen 4 — Best quality
 - $0.02 per image (Fast tier).
 - ~3s per portrait, **true transparent PNG output**.
-- Models: `imagen-4.0-fast`, `imagen-4.0-generate`, `imagen-4.0-ultra`.
+- Models: `nanobanana`, `nanobanana-2`, `nanobanana-pro`, `imagen-4.0-fast-generate-001`, `imagen-4.0-generate-001`, `imagen-4.0-ultra-generate-001`, `imagen-3.0-fast-generate-001`.
 - **Setup:** get a free API key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey), paste it.
 - Best for: high-quality style adherence and native transparency.
 
@@ -91,7 +91,7 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 You can animate static pawn portraits into 4-second looping videos using Google Veo 3.1 Lite.
 
 ### Setup & Usage
-1. Configure your Google API key under the Google Imagen provider settings.
+1. Configure your Google AI Studio API key in the dedicated **Video API Key** field under the API Settings tab.
 2. Under the Pawn Gallery or Inspect Overlay, toggle **Video Mode** on for the pawn.
 3. If an `.mp4` video doesn't exist, the mod will send the static portrait and compilation prompt to Google Veo to generate the animation loop.
 4. While generating, the overlay displays "Making alive..." and falls back to rendering the static portrait.
@@ -118,6 +118,7 @@ You can compile your colony's live event history (interactions, battle events, m
 The mod features a toggle to access advanced options in Mod Settings:
 
 - **Exclude Headgear / Helmet**: Suppresses helmet rendering on the native reference sheet and excludes headgear tokens from LLM and template prompts, ensuring hair and faces remain visible.
+- **Ideology / Gear Reference**: Optionally include ideology roles and rim lighting based on ideoligion color, or use a gear reference sheet for Gemini models to retain equipment designs.
 - **Scale and Offsets**: Fine-tune the horizontal position, vertical position, and scale of the inspect pane overlay to avoid overlapping custom UI components.
 - **Reset to Defaults**: A button to instantly wipe custom templates and restore the mod's built-in optimized style, negative, and system prompts.
 
