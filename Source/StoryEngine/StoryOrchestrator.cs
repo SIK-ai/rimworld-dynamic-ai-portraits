@@ -90,6 +90,7 @@ Output a valid JSON object with the following schema:
         {
             base.ExposeData();
             Scribe_Values.Look(ref lastGenerationDay, "lastGenerationDay", -1);
+            StoryLogTracker.ExposeData();
         }
     }
 }
