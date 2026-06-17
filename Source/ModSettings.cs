@@ -280,15 +280,18 @@ namespace AIPortraits
             Scribe_Collections.Look(ref pawnGearRef, "pawnGearRef", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref pawnRefPortrait, "pawnRefPortrait", LookMode.Value, LookMode.Value);
 
-            if (activePortraits == null)
-                activePortraits = new Dictionary<string, string>();
-            if (pawnFraming == null)
-                pawnFraming = new Dictionary<string, string>();
-            if (pawnVideoToggles == null)
-                pawnVideoToggles = new Dictionary<string, bool>();
-            if (pawnExcludeHelmet == null) pawnExcludeHelmet = new Dictionary<string, bool>();
-            if (pawnGearRef == null) pawnGearRef = new Dictionary<string, bool>();
-            if (pawnRefPortrait == null) pawnRefPortrait = new Dictionary<string, bool>();
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                if (activePortraits == null)
+                    activePortraits = new Dictionary<string, string>();
+                if (pawnFraming == null)
+                    pawnFraming = new Dictionary<string, string>();
+                if (pawnVideoToggles == null)
+                    pawnVideoToggles = new Dictionary<string, bool>();
+                if (pawnExcludeHelmet == null) pawnExcludeHelmet = new Dictionary<string, bool>();
+                if (pawnGearRef == null) pawnGearRef = new Dictionary<string, bool>();
+                if (pawnRefPortrait == null) pawnRefPortrait = new Dictionary<string, bool>();
+            }
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {

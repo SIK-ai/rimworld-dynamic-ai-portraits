@@ -171,5 +171,17 @@ namespace AIPortraits.StoryEngine
             dailyLogBuffer.Clear();
             return logs;
         }
+
+        public static void ExposeData()
+        {
+            string logs = dailyLogBuffer.ToString();
+            Scribe_Values.Look(ref logs, "dailyLogBuffer", "");
+            Scribe_Values.Look(ref rimLogLastLineRead, "rimLogLastLineRead", 0);
+
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                dailyLogBuffer = new StringBuilder(logs);
+            }
+        }
     }
 }
