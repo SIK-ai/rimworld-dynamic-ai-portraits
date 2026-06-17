@@ -1,0 +1,4 @@
+## 2024-06-17 - Fix API Key Leaks in Error Responses
+**Vulnerability:** API Keys were hardcoded in callback errors and logged without being sanitized. There are still many unsanitized logs across `Source/AsyncAIClient.cs`. Specifically, errors passed to the callback string leak API responses or error strings that could contain URLs with API keys, or raw strings.
+**Learning:** `SanitizeLog` function was added previously, but not consistently used for callbacks, particularly in places where raw text or `request.error` is sent directly to callbacks. Or `Log.Message` is called directly without `SanitizeLog`.
+**Prevention:** Always use `SanitizeLog` before sending network errors to a callback or logging them, especially if they might contain URLs or headers. If no `settings` object is easily available, scrub the specific API key using a direct `.Replace(key, "[REDACTED]")`.
