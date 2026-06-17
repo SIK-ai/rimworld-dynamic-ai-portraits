@@ -1,3 +1,3 @@
-## 2024-05-26 - Missing Hover States on Custom UI Elements
-**Learning:** RimWorld's `Widgets.ButtonInvisible` is excellent for making custom UI areas interactive (like image thumbnails), but it provides zero visual feedback by default, leaving users unaware they can click.
-**Action:** Whenever using `Widgets.ButtonInvisible`, always pair it with a manual hover check using `Mouse.IsOver(rect)` and a visual change, such as `Widgets.DrawHighlight(rect)` or a background color adjustment, to ensure discoverability.
+## 2024-06-17 - Button Hover Highlights (UX)
+**Learning:** In IMGUI codebases like RimWorld, `Widgets.DrawHighlightIfMouseover(rect)` must be utilized to add basic interactive affordances to clickable regions (tiles, cards, invisible buttons). A lot of invisible buttons lack hover feedback, leading to uncertainty about interactivity.
+**Action:** Found multiple instances where `Mouse.IsOver(rect)` was used alongside `Widgets.DrawHighlight(rect)` redundantly or missed completely in UI lists. Refactored UI layouts across `ModSettings.cs` and `UI_AIPortraitCard.cs` to ensure consistent hover states for selectable components.
