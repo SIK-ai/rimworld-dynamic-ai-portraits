@@ -1,3 +1,6 @@
 ## 2024-05-19 - Use structs as Dictionary keys to prevent per-frame string allocation
 **Learning:** String concatenation for cache keys (like `pawn.ThingID + "|" + framing`) inside per-frame UI updates (like `OnGUI` overlay rendering via `GetActiveKeyForFraming`) creates massive garbage collection pressure.
 **Action:** Define a lightweight struct implementing `IEquatable<T>` (e.g. `PawnFramingKey` with `int pawnId` and `string framing`) and use it as the `Dictionary` key to completely eliminate allocations on cache hits.
+## 2024-06-17 - Reduce GC allocation and IO in portrait render loop
+**Learning:** String concatenations (like `pawn.ThingID + "_" + framing`) and array allocations (`new[] { "portrait", "bodyshot", "special" }`) in hot UI rendering paths (like `GetPortraitTexture`) create significant GC pressure. Furthermore, checking file existence (`File.Exists`) inside hot loops during long-running async operations (like image generation) causes severe performance drops.
+**Action:** Extract repeated array allocations to `static readonly` fields, cache string key combinations using struct-based lookup dictionaries (`PawnFramingKey`), and move state checks (like `GenerationStatus.Generating`) above costly loops to prevent executing I/O and fallback logic while async work is already in flight.
