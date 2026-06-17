@@ -976,30 +976,31 @@ namespace AIPortraits
         private static void DrawStyleButton(Rect btn, string label, PortraitStyle style, string tooltip)
         {
             bool isActive  = AIPortraitsMod.settings.portraitStyle == style;
-            bool isHovered = Mouse.IsOver(btn);
 
             Color bgColor = isActive
                 ? new Color(0.2f, 0.55f, 0.8f, 0.85f)
                 : new Color(0.15f, 0.15f, 0.15f, 0.7f);
 
-            // Hover brightness boost (originally proposed by Jules-bot palette/add-hover-states)
-            if (isHovered)
-            {
-                bgColor.r += 0.1f;
-                bgColor.g += 0.1f;
-                bgColor.b += 0.1f;
-            }
-
             Widgets.DrawBoxSolid(btn, bgColor);
+            Widgets.DrawHighlightIfMouseover(btn);
+
             GUI.color = new Color(1f, 1f, 1f, 0.15f); Widgets.DrawBox(btn, 1); GUI.color = Color.white;
 
-            Text.Font = GameFont.Tiny;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = isActive ? Color.white : new Color(0.75f, 0.75f, 0.75f);
-            Widgets.Label(btn, label);
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
-            Text.Font = GameFont.Small;
+            TextAnchor oldAnchor = Text.Anchor;
+            GameFont oldFont = Text.Font;
+            try
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = isActive ? Color.white : new Color(0.75f, 0.75f, 0.75f);
+                Widgets.Label(btn, label);
+                GUI.color = Color.white;
+            }
+            finally
+            {
+                Text.Anchor = oldAnchor;
+                Text.Font = oldFont;
+            }
 
             TooltipHandler.TipRegion(btn, tooltip);
 
