@@ -73,6 +73,8 @@ namespace AIPortraits
         // strings on every paint. knownMissingFiles avoids hammering File.Exists on locked-portrait
         // paths the user has deleted.
         private static Dictionary<PawnFramingKey, string> activeKeyCache    = new Dictionary<PawnFramingKey, string>();
+        private static Dictionary<PawnFramingKey, string> pawnKeyCache      = new Dictionary<PawnFramingKey, string>();
+        private static readonly string[]                  allFramings       = new[] { "portrait", "bodyshot", "special" };
         private static HashSet<string>            knownMissingFiles = new HashSet<string>();
         private static int                        lastWorldId       = -1;
         private static string                     lastWorldIdString = "global";
@@ -93,6 +95,7 @@ namespace AIPortraits
             portraitData.Clear();
             stateCache.Clear();
             activeKeyCache.Clear();
+            pawnKeyCache.Clear();
             knownMissingFiles.Clear();
             videoStatus.Clear();
             videoError.Clear();
@@ -108,6 +111,16 @@ namespace AIPortraits
                     return val;
             }
             return "portrait";
+        }
+
+        public static string GetPawnKey(Pawn pawn, string framing)
+        {
+            PawnFramingKey lookup = new PawnFramingKey(pawn.thingIDNumber, framing);
+            string cached;
+            if (pawnKeyCache.TryGetValue(lookup, out cached)) return cached;
+            string built = pawn.ThingID + "_" + framing;
+            pawnKeyCache[lookup] = built;
+            return built;
         }
 
         public static string GetActiveKeyForFraming(Pawn pawn, string framing)
@@ -315,7 +328,7 @@ namespace AIPortraits
             string lockedPath = GetActivePortraitPath(pawn, GetActiveFraming(pawn));
             if (!string.IsNullOrEmpty(lockedPath))
             {
-                string lockedCacheKey = pawn.ThingID + "_" + GetActiveFraming(pawn) + LockedSuffix;
+                string lockedCacheKey = GetPawnKey(pawn, GetActiveFraming(pawn)) + LockedSuffix;
 
                 // Memory fast-path (no I/O)
                 Texture2D lockedTex;
@@ -354,7 +367,7 @@ namespace AIPortraits
             if (!ShouldGenerateFor(pawn)) return null;
 
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = GetPawnKey(pawn, framing);
             string diskKey = GetActiveKey(pawn); // "worldId_pawnId_framing"
 
             // In-memory hit
@@ -372,22 +385,6 @@ namespace AIPortraits
                 }
             }
 
-            // We do not have the requested framing.
-            // Check if the pawn has ANY portrait for ANY framing.
-            bool hasAnyPortrait = false;
-            string[] allFramings = new[] { "portrait", "bodyshot", "special" };
-            foreach (string f in allFramings)
-            {
-                if (f == framing) continue;
-                string fPawnKey = pawn.ThingID + "_" + f;
-                string fDiskKey = GetActiveKeyForFraming(pawn, f);
-                string fLockedPath = GetActivePortraitPath(pawn, f);
-
-                if (loadedTextures.ContainsKey(fPawnKey) || loadedTextures.ContainsKey(fPawnKey + LockedSuffix)) { hasAnyPortrait = true; break; }
-                if (CacheManager.IsCached(fDiskKey)) { hasAnyPortrait = true; break; }
-                if (!string.IsNullOrEmpty(fLockedPath)) { hasAnyPortrait = true; break; }
-            }
-
             // Check if active request is running or failed for the selected framing
             GenerationStatus currentStatus = GenerationStatus.Idle;
             requestStatus.TryGetValue(pawnKey, out currentStatus);
@@ -403,6 +400,21 @@ namespace AIPortraits
                 status = GenerationStatus.Error;
                 requestError.TryGetValue(pawnKey, out error);
                 return null;
+            }
+
+            // We do not have the requested framing.
+            // Check if the pawn has ANY portrait for ANY framing.
+            bool hasAnyPortrait = false;
+            foreach (string f in allFramings)
+            {
+                if (f == framing) continue;
+                string fPawnKey = GetPawnKey(pawn, f);
+                string fDiskKey = GetActiveKeyForFraming(pawn, f);
+                string fLockedPath = GetActivePortraitPath(pawn, f);
+
+                if (loadedTextures.ContainsKey(fPawnKey) || loadedTextures.ContainsKey(fPawnKey + LockedSuffix)) { hasAnyPortrait = true; break; }
+                if (CacheManager.IsCached(fDiskKey)) { hasAnyPortrait = true; break; }
+                if (!string.IsNullOrEmpty(fLockedPath)) { hasAnyPortrait = true; break; }
             }
 
             // If the pawn already has a portrait for ANOTHER framing, do NOT auto-generate!
