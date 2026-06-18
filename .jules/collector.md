@@ -1,0 +1,4 @@
+## 2026-06-18 - Optimizing StoryLogTracker Allocations
+**Observation:** `StoryLogTracker.PollNativeLogs()` allocates new HashSets (`currentBattleEntries`, `currentTaleIds`), uses LINQ (`Select`), and heavily relies on `foreach` loops over standard game lists (`PlayLog.AllEntries`, `BattleLog.Battles`, `TaleManager.AllTalesListForReading`), generating GC garbage on every poll interval.
+**Action:** Replaced local HashSet allocations with static cached fields `currentBattleEntriesCache` and `currentTaleIdsCache` that are `Clear()`ed each run. Converted the LINQ `.Select()` to a manual loop. Rewrote all `foreach` loops traversing lists to standard `for` loops.
+**Learning:** Even periodic background components can spike GC if they instantiate sets and rely on iterators for large lists. Static cache structures drastically reduce memory churn.
