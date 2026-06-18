@@ -272,6 +272,15 @@ namespace AIPortraits
             else
             {
                 s.xenotype = "human";
+
+                // Fallback for HAR (Humanoid Alien Races)
+                if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+                {
+                    if (pawn.def != null && pawn.def.defName != "Human")
+                    {
+                        s.xenotype = pawn.def.label;
+                    }
+                }
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
