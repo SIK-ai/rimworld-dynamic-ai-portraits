@@ -1,3 +1,7 @@
-## 2024-05-26 - Missing Hover States on Custom UI Elements
-**Learning:** RimWorld's `Widgets.ButtonInvisible` is excellent for making custom UI areas interactive (like image thumbnails), but it provides zero visual feedback by default, leaving users unaware they can click.
-**Action:** Whenever using `Widgets.ButtonInvisible`, always pair it with a manual hover check using `Mouse.IsOver(rect)` and a visual change, such as `Widgets.DrawHighlight(rect)` or a background color adjustment, to ensure discoverability.
+## 2024-06-18 - [Allow closing image preview by clicking outside]
+**Learning:** The Dialog_GalleryImagePreview currently requires hitting the "Close" button to dismiss the enlarged image. Enabling `closeOnClickedOutside = true;` makes navigating galleries much faster and feels significantly better for users previewing many generated images in succession. It aligns with standard modal image viewer behaviors.
+**Action:** When implementing modal preview dialogs, especially for images, ensure `closeOnClickedOutside` is enabled so the user can easily dismiss the preview by clicking in the empty space.
+
+## 2024-06-18 - [Allow closing image preview by clicking outside]
+**Learning:** The Dialog_GalleryImagePreview currently requires hitting the "Close" button to dismiss the enlarged image. Enabling `closeOnClickedOutside = true;` makes navigating galleries much faster and feels significantly better for users previewing many generated images in succession. It aligns with standard modal image viewer behaviors.
+**Action:** When implementing modal preview dialogs, especially for images, ensure `closeOnClickedOutside` is enabled so the user can easily dismiss the preview by clicking in the empty space.

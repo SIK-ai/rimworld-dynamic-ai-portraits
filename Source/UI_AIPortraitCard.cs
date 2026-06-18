@@ -1498,7 +1498,8 @@ namespace AIPortraits
             this.tex = tex;
             doCloseX = true;
             doWindowBackground = true;
-            absorbInputAroundWindow = false;
+            closeOnClickedOutside = true;
+            absorbInputAroundWindow = true;
         }
 
         public override void DoWindowContents(Rect inRect)
