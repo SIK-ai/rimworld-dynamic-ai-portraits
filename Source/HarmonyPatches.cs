@@ -509,16 +509,49 @@ namespace AIPortraits
         }
 
         [HarmonyPrefix]
-        public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
+        public static void Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel, object[] __args, out int __state)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            __state = -1;
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null && __args != null)
                 {
-                    return false; // Skip appending draw requests!
+                    if (PromptCompiler.IsHeadgear(___apparel))
+                    {
+                        for (int i = 0; i < __args.Length; i++)
+                        {
+                            if (__args[i] is System.Collections.Generic.List<Verse.PawnDrawRequest> reqList)
+                            {
+                                __state = reqList.Count;
+                                break;
+                            }
+                        }
+                    }
                 }
             }
-            return true;
+            catch (System.Exception ex)
+            {
+                Verse.Log.ErrorOnce("[AIPortraits] Error in Prefix of Patch_PawnRenderNode_Apparel_AppendRequests: " + ex, 151515);
+            }
+        }
+
+        [HarmonyPostfix]
+        public static void Postfix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel, object[] __args, int __state)
+        {
+            if (__state >= 0 && __args != null)
+            {
+                for (int i = 0; i < __args.Length; i++)
+                {
+                    if (__args[i] is System.Collections.Generic.List<Verse.PawnDrawRequest> reqList)
+                    {
+                        if (reqList.Count > __state)
+                        {
+                            reqList.RemoveRange(__state, reqList.Count - __state);
+                        }
+                        break;
+                    }
+                }
+            }
         }
     }
 }
