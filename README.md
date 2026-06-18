@@ -117,9 +117,13 @@ You can compile your colony's live event history (interactions, battle events, m
 
 The mod features a toggle to access advanced options in Mod Settings:
 
+- **Include Ideology details**: Include pawn's ideology role (e.g. Moral Guide) and follower description/iconography.
+- **Include Ideology Rim Lighting**: Separate the character silhouette from the background using a rim light styled with their favorite/ideoligion color.
+- **Use Gear Reference Sheet (Gemini)**: Stitch matched weapon/apparel sprites into a single reference image for Gemini models. Helps retain equipment designs across generations.
 - **Exclude Headgear / Helmet**: Suppresses helmet rendering on the native reference sheet and excludes headgear tokens from LLM and template prompts, ensuring hair and faces remain visible.
 - **Scale and Offsets**: Fine-tune the horizontal position, vertical position, and scale of the inspect pane overlay to avoid overlapping custom UI components.
 - **Reset to Defaults**: A button to instantly wipe custom templates and restore the mod's built-in optimized style, negative, and system prompts.
+- **Enable debug logging**: Write a detailed per-session log (FSM transitions, API calls + fallbacks, overlay-draw and video-playback decisions, plus a settings snapshot) to AIPortraitsCache/DebugLogs. Use it to backtrack a vanished portrait, a failed API call, or the wrong video playing. Off by default.
 
 ---
 
