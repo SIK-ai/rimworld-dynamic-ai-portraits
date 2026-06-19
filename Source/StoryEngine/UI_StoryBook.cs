@@ -193,13 +193,31 @@ namespace AIPortraits.StoryEngine
                         Rect imgRect = new Rect(startX, currentY, imgWidth, imgHeight);
                         
                         GUI.DrawTexture(imgRect, el.texture, ScaleMode.ScaleToFit);
+
+                        Widgets.DrawHighlightIfMouseover(imgRect);
+                        TooltipHandler.TipRegion(imgRect, "Click to enlarge");
+
+                        if (Widgets.ButtonInvisible(imgRect))
+                        {
+                            Find.WindowStack.Add(new Dialog_GalleryImagePreview(el.texture));
+                        }
+
                         currentY += imgHeight + 15f;
                     }
                     else
                     {
                         Rect missingRect = new Rect(0f, currentY, elementWidth, 25f);
                         GUI.color = new Color(0.7f, 0.3f, 0.3f);
-                        Widgets.Label(missingRect, "[Missing Panel: " + Path.GetFileName(el.imagePath) + "]");
+                        var oldAnchor = Text.Anchor;
+                        try
+                        {
+                            Text.Anchor = TextAnchor.MiddleCenter;
+                            Widgets.Label(missingRect, "[Missing Panel: " + Path.GetFileName(el.imagePath) + "]");
+                        }
+                        finally
+                        {
+                            Text.Anchor = oldAnchor;
+                        }
                         GUI.color = Color.white;
                         currentY += 25f;
                     }
@@ -217,8 +235,9 @@ namespace AIPortraits.StoryEngine
 
             // Footer actions
             Rect footerRect = new Rect(inRect.x, inRect.yMax - 40f, inRect.width, 30f);
+            float btnWidth = footerRect.width * 0.2f;
             
-            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, 150f, 30f), "Open Folder"))
+            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, btnWidth, 30f), "Open Folder"))
             {
                 if (Directory.Exists(storyDir))
                 {
@@ -226,7 +245,7 @@ namespace AIPortraits.StoryEngine
                 }
             }
 
-            if (Widgets.ButtonText(new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f), "Reload Story"))
+            if (Widgets.ButtonText(new Rect(footerRect.x + btnWidth + 10f, footerRect.y, btnWidth, 30f), "Reload Story"))
             {
                 LoadLatestStory();
             }
