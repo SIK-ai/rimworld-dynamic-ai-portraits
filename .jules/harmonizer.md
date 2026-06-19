@@ -1,0 +1,4 @@
+## 2026-06-19 - Convert destructive Prefix to non-destructive Prefix+Postfix
+**Observation:** PawnRenderNode_Apparel.AppendRequests patch used a destructive Prefix (return false) to skip drawing headgear. This broke compatibility as other mods were prevented from appending their own requests or executing their logic.
+**Action:** Replaced the destructive Prefix with a non-destructive Prefix and Postfix pair. The Prefix now uses `object[] __args` to find the passed collection (via `IList`) and saves its initial Count into `out int __state`. The Postfix then removes only the newly added elements if the condition was met.
+**Learning:** You can safely skip additions to shared collections passed to methods without destroying the method execution by saving the pre-execution collection count via an `out int __state` in a Prefix, and rolling back only the newly added items in a Postfix.
