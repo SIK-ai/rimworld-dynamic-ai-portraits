@@ -227,7 +227,7 @@ namespace AIPortraits
             Scribe_Values.Look(ref polApiUrl, "polApiUrl", "https://image.pollinations.ai");
             Scribe_Values.Look(ref polModelName, "polModelName", "sana");
 
-            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
                 if (!string.IsNullOrEmpty(apiKey))
                 {
@@ -290,7 +290,7 @@ namespace AIPortraits
             if (pawnGearRef == null) pawnGearRef = new Dictionary<string, bool>();
             if (pawnRefPortrait == null) pawnRefPortrait = new Dictionary<string, bool>();
 
-            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
                 if (manhwaStylePrompt != null && (manhwaStylePrompt.Contains("no realistic skin texture") || manhwaStylePrompt.Contains("non-photorealistic")))
                 {
