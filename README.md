@@ -48,7 +48,7 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 
 ### ☁ Cloudflare Workers AI — Best value
 - **10,000 free requests/day**, then ~$0.0005/image.
-- Models: FLUX.1 Schnell, SDXL, Dreamshaper, SDXL Lightning.
+- Models: `@cf/black-forest-labs/flux-1-schnell`, `@cf/stabilityai/stable-diffusion-xl-base-1.0`, `@cf/lykon/dreamshaper-8-lcm`, `@cf/bytedance/stable-diffusion-xl-lightning`.
 - ~2–4s per portrait.
 - **Setup:** sign up at [dash.cloudflare.com](https://dash.cloudflare.com), retrieve your **Account ID** from the dashboard, create an **API Token** with `Workers AI Read` permission, and paste both into the API Key field as `account_id:token` (separated by a single colon).
 - Best for: most users.
@@ -56,20 +56,20 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 ### 💎 Google Imagen 4 — Best quality
 - $0.02 per image (Fast tier).
 - ~3s per portrait, **true transparent PNG output**.
-- Models: `imagen-4.0-fast`, `imagen-4.0-generate`, `imagen-4.0-ultra`.
+- Models: `nanobanana-2`, `nanobanana-pro`, `nanobanana`, `imagen-4.0-fast-generate-001`, `imagen-4.0-generate-001`, `imagen-4.0-ultra-generate-001`, `imagen-3.0-fast-generate-001`.
 - **Setup:** get a free API key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey), paste it.
 - Best for: high-quality style adherence and native transparency.
 
 ### ⚡ DeepInfra — Cheapest paid
 - ~$0.0005 per image, no free tier.
-- Models: FLUX-1-schnell, FLUX-1-dev, sdxl-turbo.
+- Models: `black-forest-labs/FLUX-1-schnell`, `black-forest-labs/FLUX-1-dev`, `stabilityai/sdxl-turbo`.
 - ~2–5s per portrait.
 - **Setup:** sign up at [deepinfra.com](https://deepinfra.com), paste your API token.
 - Best for: high-speed paid generation.
 
 ### 🤗 HuggingFace Inference — Limited free
 - Small monthly free credit, then pay-as-you-go.
-- Models: FLUX.1-schnell, FLUX.1-dev, SDXL.
+- Models: `black-forest-labs/FLUX.1-schnell`, `black-forest-labs/FLUX.1-dev`, `stabilityai/stable-diffusion-xl-base-1.0`.
 - ~30s–2min on cold start, then fast.
 - **Setup:** create a token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
 
