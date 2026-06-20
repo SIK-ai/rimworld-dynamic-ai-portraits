@@ -1,0 +1,4 @@
+## 2026-06-20 - Convert destructive Prefix to Postfix in AppendRequests
+**Observation:** The HarmonyPatch for PawnRenderNode_Apparel.AppendRequests was using a destructive Prefix (returning false), which breaks compatibility with other mods that also patch this method.
+**Action:** Replaced the destructive Prefix with a non-destructive Prefix that captures the argument list state, and a Postfix that restores the list by removing only the elements added during the original method execution.
+**Learning:** Returning false in a Prefix is a compatibility death sentence. When the target method modifies a shared collection (like appending draw requests), capturing the collection's state in a Prefix and cleaning up the added items in a Postfix via `object[] __args` is a safer and non-destructive way to skip processing.
