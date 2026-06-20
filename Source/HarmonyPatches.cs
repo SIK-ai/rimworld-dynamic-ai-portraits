@@ -509,16 +509,71 @@ namespace AIPortraits
         }
 
         [HarmonyPrefix]
-        public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
+        public static void Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel, object[] __args, out int __state)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            __state = -1;
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
                 {
-                    return false; // Skip appending draw requests!
+                    if (PromptCompiler.IsHeadgear(___apparel))
+                    {
+                        if (__args != null)
+                        {
+                            for (int i = 0; i < __args.Length; i++)
+                            {
+                                if (__args[i] is System.Collections.IList list)
+                                {
+                                    __state = list.Count;
+                                    break;
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            return true;
+            catch (System.Exception ex)
+            {
+                Log.Warning("[Dynamic AI Portraits] Error in AppendRequests Prefix: " + ex);
+            }
+        }
+
+        [HarmonyPostfix]
+        public static void Postfix(object[] __args, int __state)
+        {
+            try
+            {
+                if (__state >= 0 && __args != null)
+                {
+                    for (int i = 0; i < __args.Length; i++)
+                    {
+                        if (__args[i] is System.Collections.IList list)
+                        {
+                            int added = list.Count - __state;
+                            if (added > 0)
+                            {
+                                System.Reflection.MethodInfo removeRange = list.GetType().GetMethod("RemoveRange");
+                                if (removeRange != null)
+                                {
+                                    removeRange.Invoke(list, new object[] { __state, added });
+                                }
+                                else
+                                {
+                                    for (int j = 0; j < added; j++)
+                                    {
+                                        list.RemoveAt(list.Count - 1);
+                                    }
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.Warning("[Dynamic AI Portraits] Error in AppendRequests Postfix: " + ex);
+            }
         }
     }
 }
