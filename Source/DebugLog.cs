@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using Verse;
 
 namespace AIPortraits
 {
@@ -25,8 +24,8 @@ namespace AIPortraits
         private static readonly object gate = new object();
         private static string sessionFile;
         private static long bytesWritten;
-        private const long MaxBytes = 8 * 1024 * 1024;   // 8 MB cap per session file
-        private const int KeepSessions = 15;             // keep the last N session logs
+        private const long maxBytes = 8 * 1024 * 1024;   // 8 MB cap per session file
+        private const int keepSessions = 15;             // keep the last N session logs
 
         // Per-key last message, so per-frame call sites (draw/playback) only log on CHANGE
         // instead of flooding the file 60x/second.
@@ -124,10 +123,10 @@ namespace AIPortraits
         private static void WriteRaw(string line)
         {
             if (sessionFile == null) return;
-            if (bytesWritten > MaxBytes) return;   // cap reached — stop appending
+            if (bytesWritten > maxBytes) return;   // cap reached — stop appending
             File.AppendAllText(sessionFile, line + Environment.NewLine);
             bytesWritten += Encoding.UTF8.GetByteCount(line) + 2;
-            if (bytesWritten > MaxBytes)
+            if (bytesWritten > maxBytes)
                 File.AppendAllText(sessionFile, "... [debug log size cap reached; further entries suppressed] ..." + Environment.NewLine);
         }
 
@@ -139,7 +138,7 @@ namespace AIPortraits
             {
                 List<string> files = new List<string>(Directory.GetFiles(dir, "session_*.log"));
                 files.Sort();   // names are timestamp-sortable
-                while (files.Count > KeepSessions)
+                while (files.Count > keepSessions)
                 {
                     try { File.Delete(files[0]); } catch { }
                     files.RemoveAt(0);
