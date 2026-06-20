@@ -31,6 +31,7 @@ namespace AIPortraits.StoryEngine
             this.doCloseX = true;
             this.forcePause = false;
             this.absorbInputAroundWindow = false;
+            this.closeOnClickedOutside = true;
             
             string docsDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             storyDir = Path.Combine(docsDir, "RimWorld Portraits", "Storybooks");
