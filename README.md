@@ -16,7 +16,7 @@ Generates AI portraits and looping animated previews of your colonists that refl
 - **Refresh button on the overlay** — Regenerate any portrait in one click.
 - **Pawn Gallery** — Browse saved portraits and video loops, set active states, copy prompts, and delete saved files.
 - **Prompt Preview tab** — Inspect exactly what is sent to the image generation and LLM APIs.
-- **Local u2netp ONNX background removal** — offline neural cutout (u2netp via ONNX Runtime) that isolates the character on `portrait` / `bodyshot` framings; optional cloud **Cloudflare Bria RMBG 1.4** for flawless matting, with a legacy YCbCr flood-fill as the last-resort fallback. The `special` framing keeps its scenic background.
+- **Local u2netp ONNX background removal** (image + video) — offline neural cutout (u2netp via ONNX Runtime) that isolates the character on `portrait` / `bodyshot` framings; optional cloud **Cloudflare Bria RMBG 1.4** for flawless matting, with a legacy YCbCr flood-fill as the last-resort fallback. The `special` framing keeps its scenic background.
 - **Organized Save Folders** — Saved files are grouped into subfolders keyed by the pawn's unique ID (`Documents/RimWorld Portraits/<PawnID>_<PawnName>/`) to prevent collisions.
 - **No auto-regeneration** — Portraits remain pinned to their current state until you click the refresh button.
 
@@ -56,7 +56,7 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 ### 💎 Google Imagen 4 — Best quality
 - $0.02 per image (Fast tier).
 - ~3s per portrait, **true transparent PNG output**.
-- Models: `imagen-4.0-fast`, `imagen-4.0-generate`, `imagen-4.0-ultra`.
+- Models: `imagen-4.0-fast`, `imagen-4.0-generate`, `imagen-4.0-ultra`, `nanobanana`, `nanobanana-2`, `nanobanana-pro`.
 - **Setup:** get a free API key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey), paste it.
 - Best for: high-quality style adherence and native transparency.
 
@@ -118,8 +118,10 @@ You can compile your colony's live event history (interactions, battle events, m
 The mod features a toggle to access advanced options in Mod Settings:
 
 - **Exclude Headgear / Helmet**: Suppresses helmet rendering on the native reference sheet and excludes headgear tokens from LLM and template prompts, ensuring hair and faces remain visible.
+- **Use Gear Reference Sheet (Gemini)**: Stitch matched weapon/apparel sprites into a single reference image for Gemini models. Helps retain equipment designs across generations.
 - **Scale and Offsets**: Fine-tune the horizontal position, vertical position, and scale of the inspect pane overlay to avoid overlapping custom UI components.
 - **Reset to Defaults**: A button to instantly wipe custom templates and restore the mod's built-in optimized style, negative, and system prompts.
+- **Opt-in Debug Mode**: Structured per-session logging that bookends game start / clean-shutdown, for backtracking issues.
 
 ---
 
@@ -138,6 +140,8 @@ Switching styles affects new generations. Existing cached portraits keep their o
 ## Per-Pawn Framing
 
 Three small **P / B / S** buttons appear next to the ↻ refresh button on each pawn's portrait overlay:
+
+There is also a ▤ button for per-image generation settings (helmet / gear ref / reference portrait).
 
 - **P — Portrait** (default): standard bust-up
 - **B — Bodyshot**: full-length character illustration
@@ -164,7 +168,7 @@ Requirements: Windows, .NET Framework 4.x (`csc.exe` at the standard path), RimW
 
 To compile the mod locally without polluting your Git status with machine-specific file paths:
 
-1. Create a local configuration file named [build_local.bat](file:///C:/Users/SIK/Documents/antigravity/mysterious-carson/build_local.bat) in the repository root (this file is already ignored by `.gitignore`).
+1. Create a local configuration file named [build_local.bat](build_local.bat) in the repository root (this file is already ignored by `.gitignore`).
 2. Add your local game and dependency paths to `build_local.bat`. For example:
    ```bat
    @echo off
@@ -172,7 +176,7 @@ To compile the mod locally without polluting your Git status with machine-specif
    set "HARMONY_PATH=C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\Harmony\Current\Assemblies\0Harmony.dll"
    set "RIMWORLD_MODS_DIR=C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods"
    ```
-3. Run [build.bat](file:///C:/Users/SIK/Documents/antigravity/mysterious-carson/build.bat). The build script will automatically detect and load your settings from `build_local.bat`, compile `AIPortraits.dll`, output it to target folders, and optionally deploy it straight to your game's `Mods` folder if `RIMWORLD_MODS_DIR` is set.
+3. Run [build.bat](build.bat). The build script will automatically detect and load your settings from `build_local.bat`, compile `AIPortraits.dll`, output it to target folders, and optionally deploy it straight to your game's `Mods` folder if `RIMWORLD_MODS_DIR` is set.
 
 For a deeper dive into the mod's internal systems, codebase structure, and algorithms, see the [Developer Architecture Guide](DEVELOPER.md).
 
@@ -190,4 +194,4 @@ For a deeper dive into the mod's internal systems, codebase structure, and algor
 
 ## License
 
-MIT — see [LICENSE](file:///C:/Users/SIK/Documents/antigravity/mysterious-carson/LICENSE). Free to use, modify, and redistribute with attribution.
+MIT — see [LICENSE](LICENSE). Free to use, modify, and redistribute with attribution.
