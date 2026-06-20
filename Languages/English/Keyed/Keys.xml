@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+    <AIPortraits_MakingAlive>Making alive...</AIPortraits_MakingAlive>
+    <AIPortraits_VeoError>✖ {0}</AIPortraits_VeoError>
+    <AIPortraits_ClickToAnimate>Click ↻ to animate</AIPortraits_ClickToAnimate>
+    <AIPortraits_Painting>Painting...</AIPortraits_Painting>
+    <AIPortraits_Error>✖ {0}</AIPortraits_Error>
+    <AIPortraits_NoPortrait>No portrait\nClick ↻ to generate</AIPortraits_NoPortrait>
+</LanguageData>
