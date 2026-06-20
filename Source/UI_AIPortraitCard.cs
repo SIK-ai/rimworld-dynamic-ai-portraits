@@ -1266,6 +1266,7 @@ namespace AIPortraits
             doCloseX   = true;
             doWindowBackground     = true;
             absorbInputAroundWindow = false;
+            closeOnClickedOutside = true;
             forcePause = false;
             RefreshEntries();
         }
@@ -1499,6 +1500,7 @@ namespace AIPortraits
             doCloseX = true;
             doWindowBackground = true;
             absorbInputAroundWindow = false;
+            closeOnClickedOutside = true;
         }
 
         public override void DoWindowContents(Rect inRect)
