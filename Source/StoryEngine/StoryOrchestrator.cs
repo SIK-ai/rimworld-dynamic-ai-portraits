@@ -27,25 +27,29 @@ namespace AIPortraits.StoryEngine
             {
                 StoryLogTracker.PollNativeLogs();
                 StoryLogTracker.PollExternalLogs();
-            }
 
-            // Check if we should generate the story (e.g. at midnight)
-            if (Find.TickManager.TicksGame % 60000 == 0) // Once per in-game day (60k ticks)
-            {
-                Map map = Find.CurrentMap;
-                if (map == null && Find.Maps.Count > 0) map = Find.Maps[0];
-                if (map == null) return;
-
-                int currentDay = GenLocalDate.DayOfYear(map);
-                int interval = AIPortraitsMod.settings.storyGenerationIntervalDays;
-
-                if (lastGenerationDay == -1) 
-                    lastGenerationDay = currentDay; // Initialize on first day
-
-                if (Mathf.Abs(currentDay - lastGenerationDay) >= interval)
+                // ⚡ Bolt Optimization: Nest the % 60000 check inside the % 2000 check.
+                // Since 60000 is a multiple of 2000, we only need to evaluate this check
+                // when the % 2000 check is already true, saving 59,999 modulo calculations
+                // per game day.
+                // Check if we should generate the story (e.g. at midnight)
+                if (Find.TickManager.TicksGame % 60000 == 0) // Once per in-game day (60k ticks)
                 {
-                    GenerateStory();
-                    lastGenerationDay = currentDay;
+                    Map map = Find.CurrentMap;
+                    if (map == null && Find.Maps.Count > 0) map = Find.Maps[0];
+                    if (map == null) return;
+
+                    int currentDay = GenLocalDate.DayOfYear(map);
+                    int interval = AIPortraitsMod.settings.storyGenerationIntervalDays;
+
+                    if (lastGenerationDay == -1)
+                        lastGenerationDay = currentDay; // Initialize on first day
+
+                    if (Mathf.Abs(currentDay - lastGenerationDay) >= interval)
+                    {
+                        GenerateStory();
+                        lastGenerationDay = currentDay;
+                    }
                 }
             }
         }
