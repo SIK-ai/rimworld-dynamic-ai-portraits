@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <!-- HarmonyPatches.cs -->
+  <AIPortraits.MakingAlive>Making alive...</AIPortraits.MakingAlive>
+  <AIPortraits.VeoError>✖ {0}</AIPortraits.VeoError>
+  <AIPortraits.ClickToAnimate>Click ↻ to animate</AIPortraits.ClickToAnimate>
+  <AIPortraits.Painting>Painting...</AIPortraits.Painting>
+  <AIPortraits.Error>✖ {0}</AIPortraits.Error>
+  <AIPortraits.NoPortrait>No portrait\nClick ↻ to generate</AIPortraits.NoPortrait>
+
+  <!-- ModSettings.cs -->
+  <AIPortraits.ImageError>Image Error</AIPortraits.ImageError>
+</LanguageData>
