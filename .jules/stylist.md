@@ -1,0 +1,5 @@
+
+## 2024-06-21 - UI text anchoring and tooltip safety
+**Observation:** `DrawButton`, `DrawCenteredLabel`, and `DrawStyleButton` in `UI_AIPortraitCard.cs` modified `Text.Anchor` and `Text.Font` and reset them manually, which is unsafe if exceptions are thrown. Some custom UI buttons and elements were missing `Widgets.DrawHighlightIfMouseover` or using custom conditional logic for highlights and tooltips.
+**Action:** Wrapped `Text.Anchor` and `Text.Font` modifications in `try/finally` blocks to guarantee state restoration. Switched hover logic to natively use `Widgets.DrawHighlightIfMouseover` for RimWorld-native feel and made `TooltipHandler.TipRegion` calls unconditional on rects.
+**Learning:** `Widgets.DrawHighlightIfMouseover` internally checks `Mouse.IsOver` and draws a highlight. `TooltipHandler.TipRegion` internally does mouse checking as well, so it should be registered unconditionally during the layout pass instead of only `if (Mouse.IsOver)`. Using `finally` blocks for GUI state (`Text.Anchor`, `GUI.color`) is the only safe way to ensure the UI stack doesn't permanently shift if an inner method fails.
