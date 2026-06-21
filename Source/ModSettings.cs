@@ -1385,7 +1385,7 @@ namespace AIPortraits
                         }
                         else
                         {
-                            Widgets.Label(imgRect, "Image Error");
+                            Widgets.Label(imgRect, "AIPortraits.ImageError".Translate());
                         }
 
                         // Tooltip and Click Action for Selection

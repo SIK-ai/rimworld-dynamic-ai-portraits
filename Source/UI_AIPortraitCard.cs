@@ -895,7 +895,7 @@ namespace AIPortraits
             }
             else if (status == GenerationStatus.Generating)
             {
-                DrawCenteredLabel(inner, "Painting...", GameFont.Small, new Color(0.6f, 0.85f, 1f));
+                DrawCenteredLabel(inner, "AIPortraits.Painting".Translate(), GameFont.Small, new Color(0.6f, 0.85f, 1f));
             }
             else if (status == GenerationStatus.Error)
             {
@@ -938,7 +938,7 @@ namespace AIPortraits
 
                 if (status == GenerationStatus.Generating)
                 {
-                    DrawCenteredLabel(inner, "Painting...", GameFont.Small, new Color(0.6f, 0.85f, 1f));
+                    DrawCenteredLabel(inner, "AIPortraits.Painting".Translate(), GameFont.Small, new Color(0.6f, 0.85f, 1f));
                 }
                 else if (status == GenerationStatus.Error)
                 {
