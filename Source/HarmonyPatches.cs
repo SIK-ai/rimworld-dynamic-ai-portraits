@@ -509,16 +509,56 @@ namespace AIPortraits
         }
 
         [HarmonyPrefix]
-        public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
+        public static void Prefix(RimWorld.Apparel ___apparel, object[] __args, out int __state)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            __state = -1;
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
                 {
-                    return false; // Skip appending draw requests!
+                    if (PromptCompiler.IsHeadgear(___apparel))
+                    {
+                        foreach (var arg in __args)
+                        {
+                            if (arg is System.Collections.IList list)
+                            {
+                                __state = list.Count;
+                                break;
+                            }
+                        }
+                    }
                 }
             }
-            return true;
+            catch (System.Exception)
+            {
+                // Fail silently in patches rather than crashing the game
+            }
+        }
+
+        [HarmonyPostfix]
+        public static void Postfix(object[] __args, int __state)
+        {
+            try
+            {
+                if (__state >= 0)
+                {
+                    foreach (var arg in __args)
+                    {
+                        if (arg is System.Collections.IList list)
+                        {
+                            while (list.Count > __state)
+                            {
+                                list.RemoveAt(list.Count - 1);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (System.Exception)
+            {
+                // Fail silently in patches rather than crashing the game
+            }
         }
     }
 }
