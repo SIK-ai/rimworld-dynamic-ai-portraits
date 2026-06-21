@@ -993,15 +993,24 @@ namespace AIPortraits
             Widgets.DrawBoxSolid(btn, bgColor);
             GUI.color = new Color(1f, 1f, 1f, 0.15f); Widgets.DrawBox(btn, 1); GUI.color = Color.white;
 
-            Text.Font = GameFont.Tiny;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = isActive ? Color.white : new Color(0.75f, 0.75f, 0.75f);
-            Widgets.Label(btn, label);
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
-            Text.Font = GameFont.Small;
+            GameFont oldFont = Text.Font;
+            TextAnchor oldAnchor = Text.Anchor;
+            try
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = isActive ? Color.white : new Color(0.75f, 0.75f, 0.75f);
+                Widgets.Label(btn, label);
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                Text.Anchor = oldAnchor;
+                Text.Font = oldFont;
+            }
 
             TooltipHandler.TipRegion(btn, tooltip);
+            Widgets.DrawHighlightIfMouseover(btn);
 
             if (Widgets.ButtonInvisible(btn))
             {
@@ -1077,17 +1086,40 @@ namespace AIPortraits
             }
             Widgets.DrawBoxSolid(rect, bgColor);
             GUI.color = new Color(1f, 1f, 1f, 0.15f); Widgets.DrawBox(rect, 1); GUI.color = Color.white;
-            Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(rect, label);
-            Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+
+            GameFont oldFont = Text.Font;
+            TextAnchor oldAnchor = Text.Anchor;
+            try
+            {
+                Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(rect, label);
+            }
+            finally
+            {
+                Text.Anchor = oldAnchor; Text.Font = oldFont;
+            }
+
             TooltipHandler.TipRegion(rect, tooltip);
+            Widgets.DrawHighlightIfMouseover(rect);
         }
 
         private static void DrawCenteredLabel(Rect rect, string text, GameFont font, Color color)
         {
-            Text.Font = font; Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = color; Widgets.Label(rect, text); GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            GameFont oldFont = Text.Font;
+            TextAnchor oldAnchor = Text.Anchor;
+            try
+            {
+                Text.Font = font;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = color;
+                Widgets.Label(rect, text);
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                Text.Anchor = oldAnchor;
+                Text.Font = oldFont;
+            }
         }
     }
 
@@ -1427,11 +1459,8 @@ namespace AIPortraits
             }
 
             // Hover + tooltip
-            if (Mouse.IsOver(tile))
-            {
-                Widgets.DrawHighlight(tile);
-                TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
-            }
+            Widgets.DrawHighlightIfMouseover(tile);
+            TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
 
             // Click
             if (Widgets.ButtonInvisible(tile))
