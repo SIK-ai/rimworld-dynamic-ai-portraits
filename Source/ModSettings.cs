@@ -1777,7 +1777,7 @@ namespace AIPortraits
 
             Rect newRow = new Rect(0f, ly, lw, 30f);
             if (promptEngSelectedPortrait == null) Widgets.DrawBoxSolid(newRow, new Color(0.2f, 0.35f, 0.45f, 0.6f));
-            else if (Mouse.IsOver(newRow)) Widgets.DrawHighlight(newRow);
+            else Widgets.DrawHighlightIfMouseover(newRow);
             if (Widgets.ButtonInvisible(newRow))
             {
                 promptEngSelectedPortrait = null;
@@ -1794,7 +1794,7 @@ namespace AIPortraits
                 SavedPortrait sp = cachedSavedPortraits[i];
                 Rect spRow = new Rect(0f, ly, lw, 64f);
                 if (sp == promptEngSelectedPortrait) Widgets.DrawBoxSolid(spRow, new Color(0.2f, 0.35f, 0.45f, 0.6f));
-                else if (Mouse.IsOver(spRow)) Widgets.DrawHighlight(spRow);
+                else Widgets.DrawHighlightIfMouseover(spRow);
 
                 Rect thumbRect = new Rect(spRow.x + 2f, spRow.y + 2f, 60f, 60f);
                 Widgets.DrawBoxSolid(thumbRect, new Color(0.06f, 0.06f, 0.06f, 1f));
