@@ -15,15 +15,15 @@ namespace AIPortraits
     /// </summary>
     public static class BackgroundRemover
     {
-        private const float ChromaStrict = 8f;
-        private const float LumaStrict = 25f;
+        private const float chromaStrict = 8f;
+        private const float lumaStrict = 25f;
 
-        private const float ChromaLoose = 10f;
-        private const float LumaLoose = 30f;
+        private const float chromaLoose = 10f;
+        private const float lumaLoose = 30f;
 
-        private const int HaloMaxDepth = 1;
-        private const float MaxRemovedFraction = 0.95f;
-        private const byte AlreadyTransparentAlpha = 10;
+        private const int haloMaxDepth = 1;
+        private const float maxRemovedFraction = 0.95f;
+        private const byte alreadyTransparentAlpha = 10;
 
         private struct YCbCrColor
         {
@@ -48,10 +48,10 @@ namespace AIPortraits
             Color32[] pixels = source.GetPixels32();
 
             // Strict early-out: image must not already be transparent at all 4 corners
-            if (pixels[0].a              < AlreadyTransparentAlpha &&
-                pixels[w - 1].a          < AlreadyTransparentAlpha &&
-                pixels[(h - 1) * w].a    < AlreadyTransparentAlpha &&
-                pixels[h * w - 1].a      < AlreadyTransparentAlpha)
+            if (pixels[0].a              < alreadyTransparentAlpha &&
+                pixels[w - 1].a          < alreadyTransparentAlpha &&
+                pixels[(h - 1) * w].a    < alreadyTransparentAlpha &&
+                pixels[h * w - 1].a      < alreadyTransparentAlpha)
             {
                 return source;
             }
@@ -107,7 +107,7 @@ namespace AIPortraits
             {
                 int idx = halo.Dequeue();
                 byte d = haloDepth.Dequeue();
-                if (d >= HaloMaxDepth) continue;
+                if (d >= haloMaxDepth) continue;
 
                 int x = idx % w;
                 int y = idx / w;
@@ -130,7 +130,7 @@ namespace AIPortraits
             }
 
             // Safety guard: if we removed too much, abort to prevent invisible pawns
-            if (removed >= pixels.Length * MaxRemovedFraction) return source;
+            if (removed >= pixels.Length * maxRemovedFraction) return source;
             if (removed == 0) return source;
 
             // Pass 3: Multi-level alpha feathering/anti-aliasing of the cut-out edge
@@ -301,13 +301,13 @@ namespace AIPortraits
 
         private static void BucketIncrement(int[] buckets, Color32 p)
         {
-            if (p.a < AlreadyTransparentAlpha) return;
+            if (p.a < alreadyTransparentAlpha) return;
             buckets[(p.r / 32) * 64 + (p.g / 32) * 8 + (p.b / 32)]++;
         }
 
         private static void AverageIfMatch(Color32 p, int bucketIdx, ref long sR, ref long sG, ref long sB, ref int cnt)
         {
-            if (p.a < AlreadyTransparentAlpha) return;
+            if (p.a < alreadyTransparentAlpha) return;
             int pBucketIdx = (p.r / 32) * 64 + (p.g / 32) * 8 + (p.b / 32);
             if (pBucketIdx == bucketIdx)
             {
@@ -318,8 +318,8 @@ namespace AIPortraits
         // Tolerance multipliers — applied uniformly across the whole image (an earlier
         // position-dependent variant was scrapped; the params are gone but the global
         // tightening factors are retained because they noticeably reduce subject erosion).
-        private const float ChromaToleranceMultiplier = 0.7f;
-        private const float LumaToleranceMultiplier   = 0.75f;
+        private const float chromaToleranceMultiplier = 0.7f;
+        private const float lumaToleranceMultiplier   = 0.75f;
 
         private static void TrySeedStrict(Color32[] pixels, bool[] visited, Queue<int> queue, int x, int y, int w, int h, List<YCbCrColor> bgColors)
         {
@@ -327,8 +327,8 @@ namespace AIPortraits
             if (visited[idx]) return;
 
             if (EvaluatePixel(pixels[idx], bgColors,
-                              ChromaStrict * ChromaToleranceMultiplier,
-                              LumaStrict   * LumaToleranceMultiplier))
+                              chromaStrict * chromaToleranceMultiplier,
+                              lumaStrict   * lumaToleranceMultiplier))
             {
                 visited[idx] = true;
                 queue.Enqueue(idx);
@@ -341,8 +341,8 @@ namespace AIPortraits
             if (visited[idx]) return;
 
             if (EvaluatePixel(pixels[idx], bgColors,
-                              ChromaLoose * ChromaToleranceMultiplier,
-                              LumaLoose   * LumaToleranceMultiplier))
+                              chromaLoose * chromaToleranceMultiplier,
+                              lumaLoose   * lumaToleranceMultiplier))
             {
                 visited[idx] = true;
                 queue.Enqueue(idx);
@@ -352,7 +352,7 @@ namespace AIPortraits
 
         private static bool EvaluatePixel(Color32 pixel, List<YCbCrColor> bgColors, float chromaTol, float lumaTol)
         {
-            if (pixel.a < AlreadyTransparentAlpha) return true;
+            if (pixel.a < alreadyTransparentAlpha) return true;
 
             YCbCrColor p = new YCbCrColor(pixel);
 
@@ -446,7 +446,7 @@ namespace AIPortraits
             int validCount = 0;
             foreach (var p in samples)
             {
-                if (p.a < AlreadyTransparentAlpha) continue;
+                if (p.a < alreadyTransparentAlpha) continue;
                 int rBin = p.r / 32;
                 int gBin = p.g / 32;
                 int bBin = p.b / 32;
@@ -480,7 +480,7 @@ namespace AIPortraits
             int matchCount = 0;
             foreach (var p in samples)
             {
-                if (p.a < AlreadyTransparentAlpha) continue;
+                if (p.a < alreadyTransparentAlpha) continue;
                 int binIdx = (p.r / 32) * 64 + (p.g / 32) * 8 + (p.b / 32);
                 if (binIdx == maxIdx)
                 {
@@ -501,7 +501,7 @@ namespace AIPortraits
             int closeCount = 0;
             foreach (var p in samples)
             {
-                if (p.a < AlreadyTransparentAlpha) continue;
+                if (p.a < alreadyTransparentAlpha) continue;
                 int diff = System.Math.Abs(p.r - domR) + System.Math.Abs(p.g - domG) + System.Math.Abs(p.b - domB);
                 if (diff < 45)
                 {
