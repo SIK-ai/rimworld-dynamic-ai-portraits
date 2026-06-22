@@ -22,6 +22,10 @@ namespace AIPortraits.StoryEngine
         private static HashSet<int> processedTaleIds = new HashSet<int>();
         private static bool initialized = false;
 
+        // Cached collections to prevent allocations in polling
+        private static HashSet<LogEntry> tempBattleEntries = new HashSet<LogEntry>();
+        private static HashSet<int> tempTaleIds = new HashSet<int>();
+
         public static void Reset()
         {
             dailyLogBuffer.Clear();
@@ -98,15 +102,15 @@ namespace AIPortraits.StoryEngine
             if (Find.BattleLog != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentBattleEntries = new HashSet<LogEntry>();
+                tempBattleEntries.Clear();
                 foreach (var battle in Find.BattleLog.Battles)
                 {
                     foreach (var entry in battle.Entries)
                     {
-                        currentBattleEntries.Add(entry);
+                        tempBattleEntries.Add(entry);
                     }
                 }
-                processedBattleLogIds.IntersectWith(currentBattleEntries);
+                processedBattleLogIds.IntersectWith(tempBattleEntries);
 
                 foreach (var battle in Find.BattleLog.Battles)
                 {
@@ -124,8 +128,23 @@ namespace AIPortraits.StoryEngine
             if (Find.TaleManager != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentTaleIds = new HashSet<int>(Find.TaleManager.AllTalesListForReading.Select(t => t.id));
-                processedTaleIds.IntersectWith(currentTaleIds);
+                tempTaleIds.Clear();
+                var allTales = Find.TaleManager.AllTalesListForReading as IList<Tale>;
+                if (allTales != null)
+                {
+                    for (int i = 0; i < allTales.Count; i++)
+                    {
+                        tempTaleIds.Add(allTales[i].id);
+                    }
+                }
+                else
+                {
+                    foreach (var tale in Find.TaleManager.AllTalesListForReading)
+                    {
+                        tempTaleIds.Add(tale.id);
+                    }
+                }
+                processedTaleIds.IntersectWith(tempTaleIds);
 
                 foreach (var tale in Find.TaleManager.AllTalesListForReading)
                 {
@@ -148,14 +167,20 @@ namespace AIPortraits.StoryEngine
             {
                 try
                 {
-                    string[] lines = File.ReadAllLines(rimLogPath);
-                    if (lines.Length > rimLogLastLineRead)
+                    using (var fs = new FileStream(rimLogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                    using (var sr = new StreamReader(fs))
                     {
-                        for (int i = rimLogLastLineRead; i < lines.Length; i++)
+                        int currentLine = 0;
+                        string line;
+                        while ((line = sr.ReadLine()) != null)
                         {
-                            AddLogEvent(string.Format("[RimLog] {0}", lines[i]));
+                            if (currentLine >= rimLogLastLineRead)
+                            {
+                                AddLogEvent(string.Format("[RimLog] {0}", line));
+                            }
+                            currentLine++;
                         }
-                        rimLogLastLineRead = lines.Length;
+                        rimLogLastLineRead = currentLine;
                     }
                 }
                 catch (Exception ex)

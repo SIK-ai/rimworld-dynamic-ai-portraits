@@ -1,0 +1,4 @@
+## 2024-06-22 - GC Spikes in StoryLogTracker Polling
+**Observation:** `StoryLogTracker.PollNativeLogs` was allocating `new HashSet<LogEntry>()` and using LINQ `Select` inside a high-frequency (every 2000 ticks) polling method. `PollExternalLogs` was using `File.ReadAllLines` which creates large string array allocations.
+**Action:** Replaced `new HashSet` and LINQ with statically cached `HashSet`s (`tempBattleEntries`, `tempTaleIds`) that are cleared and reused. Changed `File.ReadAllLines` to a `using StreamReader` block with `ReadLine()` to avoid creating large string arrays.
+**Learning:** Always cache collections in frequently called polling methods rather than creating new ones, even if they aren't strictly running every single tick. `File.ReadAllLines` is dangerous for logs that grow indefinitely.
