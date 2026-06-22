@@ -243,13 +243,17 @@ namespace AIPortraits
                     }
                     else
                     {
-                        callback(null, "Failed to parse LLM response: " + request.downloadHandler.text);
+                        string failMsg = "Failed to parse LLM response: " + request.downloadHandler.text;
+                        if (!string.IsNullOrEmpty(apiKey)) failMsg = failMsg.Replace(apiKey, "[REDACTED]");
+                        callback(null, failMsg);
                     }
                 }
                 else
                 {
                     string errBody = (request.downloadHandler != null) ? request.downloadHandler.text : "";
-                    callback(null, "HTTP Error " + request.responseCode + " " + request.error + " - " + errBody);
+                    string errMsg = "HTTP Error " + request.responseCode + " " + request.error + " - " + errBody;
+                    if (!string.IsNullOrEmpty(apiKey)) errMsg = errMsg.Replace(apiKey, "[REDACTED]");
+                    callback(null, errMsg);
                 }
             }
         }
