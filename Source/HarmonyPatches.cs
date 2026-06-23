@@ -509,16 +509,54 @@ namespace AIPortraits
         }
 
         [HarmonyPrefix]
-        public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
+        public static void Prefix(RimWorld.Apparel ___apparel, object[] __args, out int __state)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            __state = -1;
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
                 {
-                    return false; // Skip appending draw requests!
+                    if (PromptCompiler.IsHeadgear(___apparel))
+                    {
+                        foreach (object arg in __args)
+                        {
+                            if (arg is System.Collections.IList list)
+                            {
+                                __state = list.Count;
+                                break;
+                            }
+                        }
+                    }
                 }
             }
-            return true;
+            catch (System.Exception)
+            {
+            }
+        }
+
+        [HarmonyPostfix]
+        public static void Postfix(object[] __args, int __state)
+        {
+            if (__state >= 0)
+            {
+                try
+                {
+                    foreach (object arg in __args)
+                    {
+                        if (arg is System.Collections.IList list)
+                        {
+                            for (int i = list.Count - 1; i >= __state; i--)
+                            {
+                                list.RemoveAt(i);
+                            }
+                            break;
+                        }
+                    }
+                }
+                catch (System.Exception)
+                {
+                }
+            }
         }
     }
 }
