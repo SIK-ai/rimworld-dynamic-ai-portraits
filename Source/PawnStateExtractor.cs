@@ -237,9 +237,11 @@ namespace AIPortraits
                 }
 
                 // Parse all active genes for cosmetic/functional tags
-                foreach (Gene gene in pawn.genes.GenesListForReading)
+                if (pawn.genes.GenesListForReading != null)
                 {
-                    if (gene == null || gene.def == null || !gene.Active) continue;
+                    foreach (Gene gene in pawn.genes.GenesListForReading)
+                    {
+                        if (gene == null || gene.def == null || !gene.Active) continue;
 
                     string geneName  = gene.def.label ?? gene.def.defName;
                     string geneDefLc = gene.def.defName.ToLower();
@@ -263,15 +265,25 @@ namespace AIPortraits
                         s.isHemogenic = true;
                         s.abilityGenes.Add(geneName);
                     }
-                    else if (IsAbilityGene(geneDefLc))
-                    {
-                        s.abilityGenes.Add(geneName);
+                        else if (IsAbilityGene(geneDefLc))
+                        {
+                            s.abilityGenes.Add(geneName);
+                        }
                     }
                 }
             }
             else
             {
                 s.xenotype = "human";
+            }
+
+            // Humanoid Alien Races compatibility
+            if (ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null)
+            {
+                if (pawn.def != null && pawn.def.defName != "Human")
+                {
+                    s.xenotype = pawn.def.label ?? pawn.def.defName;
+                }
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
