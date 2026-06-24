@@ -1,0 +1,3 @@
+## 2025-06-24 - Convert destructive Prefix to safe Postfix in PawnRenderNode_Apparel.AppendRequests
+**Issue:** `Patch_PawnRenderNode_Apparel_AppendRequests.Prefix` was using `return false;` to skip execution, which is highly destructive to mod compatibility as it prevents other mods' patches and the base game method from running.
+**Fix:** Converted to a non-destructive Prefix + Postfix pair. The Prefix now captures the initial list count (`__state = list.Count`), and the Postfix removes only the elements added by the original method by popping elements from the list backwards until reaching the original state count.
