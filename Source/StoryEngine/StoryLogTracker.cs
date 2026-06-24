@@ -148,14 +148,19 @@ namespace AIPortraits.StoryEngine
             {
                 try
                 {
-                    string[] lines = File.ReadAllLines(rimLogPath);
-                    if (lines.Length > rimLogLastLineRead)
+                    using (StreamReader reader = new StreamReader(rimLogPath))
                     {
-                        for (int i = rimLogLastLineRead; i < lines.Length; i++)
+                        int currentLine = 0;
+                        string line;
+                        while ((line = reader.ReadLine()) != null)
                         {
-                            AddLogEvent(string.Format("[RimLog] {0}", lines[i]));
+                            if (currentLine >= rimLogLastLineRead)
+                            {
+                                AddLogEvent(string.Format("[RimLog] {0}", line));
+                            }
+                            currentLine++;
                         }
-                        rimLogLastLineRead = lines.Length;
+                        rimLogLastLineRead = currentLine;
                     }
                 }
                 catch (Exception ex)
