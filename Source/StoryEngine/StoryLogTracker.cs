@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
-using System.Linq;
+
 using Verse;
 using RimWorld;
 
@@ -21,6 +21,10 @@ namespace AIPortraits.StoryEngine
         private static HashSet<LogEntry> processedBattleLogIds = new HashSet<LogEntry>();
         private static HashSet<int> processedTaleIds = new HashSet<int>();
         private static bool initialized = false;
+
+        // Cached collections to prevent allocations during polling
+        private static HashSet<LogEntry> currentBattleEntries = new HashSet<LogEntry>();
+        private static HashSet<int> currentTaleIds = new HashSet<int>();
 
         public static void Reset()
         {
@@ -85,8 +89,10 @@ namespace AIPortraits.StoryEngine
                 // Prune old entries to prevent memory leak
                 processedPlayLogIds.IntersectWith(Find.PlayLog.AllEntries);
 
-                foreach (var entry in Find.PlayLog.AllEntries)
+                var allEntries = Find.PlayLog.AllEntries;
+                for (int i = 0; i < allEntries.Count; i++)
                 {
+                    var entry = allEntries[i];
                     if (!processedPlayLogIds.Contains(entry))
                     {
                         AddLogEvent(string.Format("Interaction/Event: {0}", entry.ToGameStringFromPOV(null, false)));
@@ -98,20 +104,26 @@ namespace AIPortraits.StoryEngine
             if (Find.BattleLog != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentBattleEntries = new HashSet<LogEntry>();
-                foreach (var battle in Find.BattleLog.Battles)
+                currentBattleEntries.Clear();
+                var battles = Find.BattleLog.Battles;
+                for (int i = 0; i < battles.Count; i++)
                 {
-                    foreach (var entry in battle.Entries)
+                    var battle = battles[i];
+                    var entries = battle.Entries;
+                    for (int j = 0; j < entries.Count; j++)
                     {
-                        currentBattleEntries.Add(entry);
+                        currentBattleEntries.Add(entries[j]);
                     }
                 }
                 processedBattleLogIds.IntersectWith(currentBattleEntries);
 
-                foreach (var battle in Find.BattleLog.Battles)
+                for (int i = 0; i < battles.Count; i++)
                 {
-                    foreach (var entry in battle.Entries)
+                    var battle = battles[i];
+                    var entries = battle.Entries;
+                    for (int j = 0; j < entries.Count; j++)
                     {
+                        var entry = entries[j];
                         if (!processedBattleLogIds.Contains(entry))
                         {
                             AddLogEvent(string.Format("Combat: {0}", entry.ToGameStringFromPOV(null, false)));
@@ -124,11 +136,17 @@ namespace AIPortraits.StoryEngine
             if (Find.TaleManager != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentTaleIds = new HashSet<int>(Find.TaleManager.AllTalesListForReading.Select(t => t.id));
+                currentTaleIds.Clear();
+                var tales = Find.TaleManager.AllTalesListForReading;
+                for (int i = 0; i < tales.Count; i++)
+                {
+                    currentTaleIds.Add(tales[i].id);
+                }
                 processedTaleIds.IntersectWith(currentTaleIds);
 
-                foreach (var tale in Find.TaleManager.AllTalesListForReading)
+                for (int i = 0; i < tales.Count; i++)
                 {
+                    var tale = tales[i];
                     if (!processedTaleIds.Contains(tale.id))
                     {
                         AddLogEvent(string.Format("Tale (Major Event): {0}", tale.ToString()));
@@ -148,15 +166,20 @@ namespace AIPortraits.StoryEngine
             {
                 try
                 {
-                    string[] lines = File.ReadAllLines(rimLogPath);
-                    if (lines.Length > rimLogLastLineRead)
+                    int currentLine = 0;
+                    using (StreamReader reader = new StreamReader(rimLogPath))
                     {
-                        for (int i = rimLogLastLineRead; i < lines.Length; i++)
+                        string line;
+                        while ((line = reader.ReadLine()) != null)
                         {
-                            AddLogEvent(string.Format("[RimLog] {0}", lines[i]));
+                            if (currentLine >= rimLogLastLineRead)
+                            {
+                                AddLogEvent(string.Format("[RimLog] {0}", line));
+                            }
+                            currentLine++;
                         }
-                        rimLogLastLineRead = lines.Length;
                     }
+                    rimLogLastLineRead = currentLine;
                 }
                 catch (Exception ex)
                 {
