@@ -237,35 +237,38 @@ namespace AIPortraits
                 }
 
                 // Parse all active genes for cosmetic/functional tags
-                foreach (Gene gene in pawn.genes.GenesListForReading)
+                if (pawn.genes.GenesListForReading != null)
                 {
-                    if (gene == null || gene.def == null || !gene.Active) continue;
-
-                    string geneName  = gene.def.label ?? gene.def.defName;
-                    string geneDefLc = gene.def.defName.ToLower();
-
-                    // Detect visual/cosmetic genes
-                    bool isCosmetic = IsCosmeticGene(geneDefLc, geneName);
-                    if (isCosmetic)
+                    foreach (Gene gene in pawn.genes.GenesListForReading)
                     {
-                        s.cosmeticGenes.Add(geneName);
+                        if (gene == null || gene.def == null || !gene.Active) continue;
 
-                        // Flag specific visual features
-                        if (geneDefLc.Contains("tail"))                    s.hasTail  = true;
-                        if (geneDefLc.Contains("horn"))                    s.hasHorns = true;
-                        if (geneDefLc.Contains("fur"))                     s.hasFur   = true;
-                    }
+                        string geneName  = gene.def.label ?? gene.def.defName;
+                        string geneDefLc = gene.def.defName.ToLower();
 
-                    // Detect hemogen / bloodfeeder genes
-                    if (geneDefLc.Contains("hemogen") || geneDefLc.Contains("deathrest") ||
-                        geneDefLc.Contains("sanguophage") || geneDefLc.Contains("bloodfeeder"))
-                    {
-                        s.isHemogenic = true;
-                        s.abilityGenes.Add(geneName);
-                    }
-                    else if (IsAbilityGene(geneDefLc))
-                    {
-                        s.abilityGenes.Add(geneName);
+                        // Detect visual/cosmetic genes
+                        bool isCosmetic = IsCosmeticGene(geneDefLc, geneName);
+                        if (isCosmetic)
+                        {
+                            s.cosmeticGenes.Add(geneName);
+
+                            // Flag specific visual features
+                            if (geneDefLc.Contains("tail"))                    s.hasTail  = true;
+                            if (geneDefLc.Contains("horn"))                    s.hasHorns = true;
+                            if (geneDefLc.Contains("fur"))                     s.hasFur   = true;
+                        }
+
+                        // Detect hemogen / bloodfeeder genes
+                        if (geneDefLc.Contains("hemogen") || geneDefLc.Contains("deathrest") ||
+                            geneDefLc.Contains("sanguophage") || geneDefLc.Contains("bloodfeeder"))
+                        {
+                            s.isHemogenic = true;
+                            s.abilityGenes.Add(geneName);
+                        }
+                        else if (IsAbilityGene(geneDefLc))
+                        {
+                            s.abilityGenes.Add(geneName);
+                        }
                     }
                 }
             }
