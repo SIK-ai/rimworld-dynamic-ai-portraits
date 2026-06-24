@@ -22,6 +22,9 @@ namespace AIPortraits.StoryEngine
         private static HashSet<int> processedTaleIds = new HashSet<int>();
         private static bool initialized = false;
 
+        private static HashSet<LogEntry> currentBattleEntriesCache = new HashSet<LogEntry>();
+        private static HashSet<int> currentTaleIdsCache = new HashSet<int>();
+
         public static void Reset()
         {
             dailyLogBuffer.Clear();
@@ -98,15 +101,15 @@ namespace AIPortraits.StoryEngine
             if (Find.BattleLog != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentBattleEntries = new HashSet<LogEntry>();
+                currentBattleEntriesCache.Clear();
                 foreach (var battle in Find.BattleLog.Battles)
                 {
                     foreach (var entry in battle.Entries)
                     {
-                        currentBattleEntries.Add(entry);
+                        currentBattleEntriesCache.Add(entry);
                     }
                 }
-                processedBattleLogIds.IntersectWith(currentBattleEntries);
+                processedBattleLogIds.IntersectWith(currentBattleEntriesCache);
 
                 foreach (var battle in Find.BattleLog.Battles)
                 {
@@ -124,8 +127,12 @@ namespace AIPortraits.StoryEngine
             if (Find.TaleManager != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentTaleIds = new HashSet<int>(Find.TaleManager.AllTalesListForReading.Select(t => t.id));
-                processedTaleIds.IntersectWith(currentTaleIds);
+                currentTaleIdsCache.Clear();
+                foreach (var tale in Find.TaleManager.AllTalesListForReading)
+                {
+                    currentTaleIdsCache.Add(tale.id);
+                }
+                processedTaleIds.IntersectWith(currentTaleIdsCache);
 
                 foreach (var tale in Find.TaleManager.AllTalesListForReading)
                 {
@@ -148,14 +155,19 @@ namespace AIPortraits.StoryEngine
             {
                 try
                 {
-                    string[] lines = File.ReadAllLines(rimLogPath);
-                    if (lines.Length > rimLogLastLineRead)
+                    using (StreamReader reader = new StreamReader(File.OpenRead(rimLogPath)))
                     {
-                        for (int i = rimLogLastLineRead; i < lines.Length; i++)
+                        int currentLine = 0;
+                        string line;
+                        while ((line = reader.ReadLine()) != null)
                         {
-                            AddLogEvent(string.Format("[RimLog] {0}", lines[i]));
+                            if (currentLine >= rimLogLastLineRead)
+                            {
+                                AddLogEvent(string.Format("[RimLog] {0}", line));
+                            }
+                            currentLine++;
                         }
-                        rimLogLastLineRead = lines.Length;
+                        rimLogLastLineRead = currentLine;
                     }
                 }
                 catch (Exception ex)
