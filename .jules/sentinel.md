@@ -1,0 +1,4 @@
+## 2024-06-24 - [Fix remaining unredacted API key leaks]
+**Vulnerability:** Several API client paths directly included `request.error` in error callbacks without first sanitizing the `apiKey` from the error message. As `UnityWebRequest.error` can embed full request URLs (including query parameters like `?key=...`), this risks exposing API keys in unredacted error dialogs/logs.
+**Learning:** Even when `SanitizeLog` is used for global logs, localized `callback(..., "HTTP Error " + request.error)` delegates might skip sanitization, especially when the key is passed as a parameter (like in coroutines) rather than fetched from a central `settings` object.
+**Prevention:** In any HTTP error callback, dynamically replace the API key in the constructed error message *before* yielding/returning, especially if the URL structure puts secrets in query string paths.
