@@ -142,7 +142,7 @@ namespace AIPortraits
                         Widgets.DrawBoxSolid(portraitRect, new Color(0f, 0f, 0f, 0.4f));
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Making alive...");
+                        Widgets.Label(portraitRect, "DynamicAIPortraits_MakingAlive".Translate());
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                     }
@@ -152,7 +152,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.MiddleCenter;
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? "Veo Error"));
+                        Widgets.Label(portraitRect, "\u2716 " + (vError ?? "DynamicAIPortraits_VeoError".Translate().ToString()));
                         GUI.color = Color.white;
                         Text.Anchor = TextAnchor.UpperLeft;
                         Text.Font = GameFont.Small;
@@ -163,7 +163,7 @@ namespace AIPortraits
                         Text.Anchor = TextAnchor.LowerCenter;
                         Text.Font = GameFont.Tiny;
                         GUI.color = new Color(0.6f, 0.85f, 1f, 0.9f);
-                        Widgets.Label(portraitRect, "Click \u21bb to animate");
+                        Widgets.Label(portraitRect, "DynamicAIPortraits_ClickToAnimate".Translate());
                         GUI.color = Color.white;
                         Text.Font = GameFont.Small;
                         Text.Anchor = TextAnchor.UpperLeft;
@@ -188,18 +188,18 @@ namespace AIPortraits
                     if (status == GenerationStatus.Generating)
                     {
                         GUI.color = new Color(0.6f, 0.85f, 1f);
-                        Widgets.Label(portraitRect, "Painting...");
+                        Widgets.Label(portraitRect, "DynamicAIPortraits_Painting".Translate());
                     }
                     else if (status == GenerationStatus.Error)
                     {
                         GUI.color = Color.red;
                         Text.Font = GameFont.Tiny;
-                        Widgets.Label(portraitRect, "\u2716 " + (error ?? "Error"));
+                        Widgets.Label(portraitRect, "\u2716 " + (error ?? "DynamicAIPortraits_Error".Translate().ToString()));
                     }
                     else
                     {
                         GUI.color = new Color(0.45f, 0.45f, 0.45f);
-                        Widgets.Label(portraitRect, "No portrait\nClick \u21BB to generate");
+                        Widgets.Label(portraitRect, "DynamicAIPortraits_NoPortrait".Translate());
                     }
                     GUI.color = Color.white;
                     Text.Anchor = TextAnchor.UpperLeft;
@@ -426,11 +426,11 @@ namespace AIPortraits
             bool gear = AIPortraitsManager.GetGearRef(pawn, framing);
             bool refp = AIPortraitsManager.GetRefPortrait(pawn, framing);
             System.Collections.Generic.List<FloatMenuOption> opts = new System.Collections.Generic.List<FloatMenuOption>();
-            opts.Add(new FloatMenuOption((helm ? "✓ " : "✗ ") + "Exclude helmet / headgear", delegate {
+            opts.Add(new FloatMenuOption((helm ? "✓ " : "✗ ") + "DynamicAIPortraits_ExcludeHelmet".Translate(), delegate {
                 AIPortraitsManager.SetExcludeHelmet(pawn, framing, !helm); AIPortraitsMod.Instance.WriteSettings(); }));
-            opts.Add(new FloatMenuOption((gear ? "✓ " : "✗ ") + "Use gear reference sheet", delegate {
+            opts.Add(new FloatMenuOption((gear ? "✓ " : "✗ ") + "DynamicAIPortraits_UseGearRef".Translate(), delegate {
                 AIPortraitsManager.SetGearRef(pawn, framing, !gear); AIPortraitsMod.Instance.WriteSettings(); }));
-            opts.Add(new FloatMenuOption((refp ? "✓ " : "✗ ") + "Reference portrait image (continuity)", delegate {
+            opts.Add(new FloatMenuOption((refp ? "✓ " : "✗ ") + "DynamicAIPortraits_RefPortrait".Translate(), delegate {
                 AIPortraitsManager.SetRefPortrait(pawn, framing, !refp); AIPortraitsMod.Instance.WriteSettings(); }));
             Find.WindowStack.Add(new FloatMenu(opts));
         }
@@ -462,7 +462,7 @@ namespace AIPortraits
             Widgets.Label(rect, "V");
             Text.Anchor = TextAnchor.UpperLeft;
 
-            TooltipHandler.TipRegion(rect, active ? "Toggle Video Mode OFF (Show static portrait)" : "Toggle Video Mode ON (Run Veo 3.1 Lite to animate portrait)");
+            TooltipHandler.TipRegion(rect, active ? "DynamicAIPortraits_ToggleVideoOff".Translate() : "DynamicAIPortraits_ToggleVideoOn".Translate());
 
             if (Widgets.ButtonInvisible(rect))
             {

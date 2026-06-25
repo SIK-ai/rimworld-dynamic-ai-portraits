@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <DynamicAIPortraits_MakingAlive>Making alive...</DynamicAIPortraits_MakingAlive>
+  <DynamicAIPortraits_VeoError>Veo Error</DynamicAIPortraits_VeoError>
+  <DynamicAIPortraits_ClickToAnimate>Click ↻ to animate</DynamicAIPortraits_ClickToAnimate>
+  <DynamicAIPortraits_Painting>Painting...</DynamicAIPortraits_Painting>
+  <DynamicAIPortraits_Error>Error</DynamicAIPortraits_Error>
+  <DynamicAIPortraits_NoPortrait>No portrait\nClick ↻ to generate</DynamicAIPortraits_NoPortrait>
+  <DynamicAIPortraits_ExcludeHelmet>Exclude helmet / headgear</DynamicAIPortraits_ExcludeHelmet>
+  <DynamicAIPortraits_UseGearRef>Use gear reference sheet</DynamicAIPortraits_UseGearRef>
+  <DynamicAIPortraits_RefPortrait>Reference portrait image (continuity)</DynamicAIPortraits_RefPortrait>
+  <DynamicAIPortraits_ToggleVideoOff>Toggle Video Mode OFF (Show static portrait)</DynamicAIPortraits_ToggleVideoOff>
+  <DynamicAIPortraits_ToggleVideoOn>Toggle Video Mode ON (Run Veo 3.1 Lite to animate portrait)</DynamicAIPortraits_ToggleVideoOn>
+</LanguageData>
