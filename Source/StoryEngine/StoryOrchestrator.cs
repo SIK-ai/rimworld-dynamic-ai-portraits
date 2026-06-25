@@ -26,6 +26,9 @@ namespace AIPortraits.StoryEngine
             if (Find.TickManager.TicksGame % 2000 == 0)
             {
                 StoryLogTracker.PollNativeLogs();
+            }
+            if (Find.TickManager.TicksGame % 2000 == 1000)
+            {
                 StoryLogTracker.PollExternalLogs();
             }
 
