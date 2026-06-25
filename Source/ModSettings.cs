@@ -1617,6 +1617,7 @@ namespace AIPortraits
             if (selectedSavedPortrait == null)
             {
                 GUI.enabled = false;
+                TooltipHandler.TipRegion(btnSavePrompt, "Select a saved portrait first to enable saving its prompt text.");
             }
             if (Widgets.ButtonText(btnSavePrompt, "Save Text Sibling"))
             {
@@ -1963,7 +1964,11 @@ namespace AIPortraits
             Rect bReset = new Rect(bGen.xMax + 5f, ry, bw, 28f);
             GenerationStatus gs = AIPortraitsManager.GetStatus(selectedPawn);
             bool genRunning = (gs == GenerationStatus.Generating);
-            if (genRunning) GUI.enabled = false;
+            if (genRunning)
+            {
+                GUI.enabled = false;
+                TooltipHandler.TipRegion(bGen, "A portrait is currently being generated for this pawn. Please wait for it to finish.");
+            }
             if (Widgets.ButtonText(bGen, genRunning ? "Generating..." : "Generate"))
             {
                 AIPortraitsManager.TriggerCustomGeneration(selectedPawn, promptEngBuffer);
