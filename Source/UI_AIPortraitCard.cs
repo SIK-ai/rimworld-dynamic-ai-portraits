@@ -66,7 +66,7 @@ namespace AIPortraits
         private static Dictionary<string, GenerationStatus>  requestStatus  = new Dictionary<string, GenerationStatus>();
         private static Dictionary<string, string>            requestError   = new Dictionary<string, string>();
         private static Dictionary<string, PawnPortraitData>  portraitData   = new Dictionary<string, PawnPortraitData>();
-        private static Dictionary<string, CachedState>       stateCache     = new Dictionary<string, CachedState>();
+        private static Dictionary<PawnFramingKey, CachedState> stateCache   = new Dictionary<PawnFramingKey, CachedState>();
 
         // Per-frame perf optimisation (originally Jules-bot bolt/optimize-portrait-render-loop).
         // GetActiveKey is called every frame on every selected pawn; without caching it allocates
@@ -272,7 +272,7 @@ namespace AIPortraits
             if (pawn == null) return null;
             int now = (Find.TickManager != null) ? Find.TickManager.TicksGame : 0;
             string framing = GetActiveFraming(pawn);
-            string cacheKey = pawn.ThingID + "_" + framing;
+            PawnFramingKey cacheKey = new PawnFramingKey(pawn.thingIDNumber, framing);
 
             CachedState cs;
             if (stateCache.TryGetValue(cacheKey, out cs) && (now - cs.tickComputed) < StateCacheLifetimeTicks)

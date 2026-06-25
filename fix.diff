@@ -1,0 +1,23 @@
+--- Source/UI_AIPortraitCard.cs
++++ Source/UI_AIPortraitCard.cs
+@@ -34,6 +34,20 @@
+             this.pawnId = pawnId;
+             this.framing = framing;
+         }
++
++        public bool Equals(PawnFramingKey other)
++        {
++            return pawnId == other.pawnId && framing == other.framing;
++        }
++
++        public override int GetHashCode()
++        {
++            return pawnId ^ (framing != null ? framing.GetHashCode() : 0);
++        }
++
++        public override bool Equals(object obj)
++        {
++            if (!(obj is PawnFramingKey)) return false;
++            return Equals((PawnFramingKey)obj);
++        }
+     }
