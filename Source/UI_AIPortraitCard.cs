@@ -976,30 +976,28 @@ namespace AIPortraits
         private static void DrawStyleButton(Rect btn, string label, PortraitStyle style, string tooltip)
         {
             bool isActive  = AIPortraitsMod.settings.portraitStyle == style;
-            bool isHovered = Mouse.IsOver(btn);
 
             Color bgColor = isActive
                 ? new Color(0.2f, 0.55f, 0.8f, 0.85f)
                 : new Color(0.15f, 0.15f, 0.15f, 0.7f);
 
-            // Hover brightness boost (originally proposed by Jules-bot palette/add-hover-states)
-            if (isHovered)
-            {
-                bgColor.r += 0.1f;
-                bgColor.g += 0.1f;
-                bgColor.b += 0.1f;
-            }
-
             Widgets.DrawBoxSolid(btn, bgColor);
+            Widgets.DrawHighlightIfMouseover(btn);
             GUI.color = new Color(1f, 1f, 1f, 0.15f); Widgets.DrawBox(btn, 1); GUI.color = Color.white;
 
-            Text.Font = GameFont.Tiny;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = isActive ? Color.white : new Color(0.75f, 0.75f, 0.75f);
-            Widgets.Label(btn, label);
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
-            Text.Font = GameFont.Small;
+            try
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = isActive ? Color.white : new Color(0.75f, 0.75f, 0.75f);
+                Widgets.Label(btn, label);
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.Font = GameFont.Small;
+            }
 
             TooltipHandler.TipRegion(btn, tooltip);
 
@@ -1068,26 +1066,33 @@ namespace AIPortraits
 
         private static void DrawButton(Rect rect, string label, Color bgColor, string tooltip)
         {
-            // Hover brightness boost (Jules-bot palette/add-hover-states)
-            if (Mouse.IsOver(rect))
-            {
-                bgColor.r += 0.1f;
-                bgColor.g += 0.1f;
-                bgColor.b += 0.1f;
-            }
             Widgets.DrawBoxSolid(rect, bgColor);
+            Widgets.DrawHighlightIfMouseover(rect);
             GUI.color = new Color(1f, 1f, 1f, 0.15f); Widgets.DrawBox(rect, 1); GUI.color = Color.white;
-            Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(rect, label);
-            Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            try
+            {
+                Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(rect, label);
+            }
+            finally
+            {
+                Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            }
             TooltipHandler.TipRegion(rect, tooltip);
         }
 
         private static void DrawCenteredLabel(Rect rect, string text, GameFont font, Color color)
         {
-            Text.Font = font; Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = color; Widgets.Label(rect, text); GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            try
+            {
+                Text.Font = font; Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = color; Widgets.Label(rect, text);
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            }
         }
     }
 
@@ -1297,11 +1302,17 @@ namespace AIPortraits
         {
             // Header
             Rect header = new Rect(inRect.x, inRect.y, inRect.width, HeaderH);
-            Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.MiddleLeft;
-            GUI.color = new Color(0.9f, 0.85f, 1f);
-            Widgets.Label(header, "  \ud83c\udfac  " + pawn.LabelShortCap + "  \u2014  Gallery  (" + entries.Count + ")");
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            try
+            {
+                Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.MiddleLeft;
+                GUI.color = new Color(0.9f, 0.85f, 1f);
+                Widgets.Label(header, "  \ud83c\udfac  " + pawn.LabelShortCap + "  \u2014  Gallery  (" + entries.Count + ")");
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+            }
 
             // Footer
             Rect footer = new Rect(inRect.x, inRect.yMax - FooterH, inRect.width, FooterH);
@@ -1320,9 +1331,15 @@ namespace AIPortraits
 
             if (entries.Count == 0)
             {
-                Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.55f, 0.55f, 0.55f);
-                Widgets.Label(scrollOuter, "No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.");
-                GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
+                try
+                {
+                    Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.55f, 0.55f, 0.55f);
+                    Widgets.Label(scrollOuter, "No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.");
+                }
+                finally
+                {
+                    GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
+                }
                 return;
             }
 
@@ -1427,11 +1444,8 @@ namespace AIPortraits
             }
 
             // Hover + tooltip
-            if (Mouse.IsOver(tile))
-            {
-                Widgets.DrawHighlight(tile);
-                TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
-            }
+            Widgets.DrawHighlightIfMouseover(tile);
+            TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
 
             // Click
             if (Widgets.ButtonInvisible(tile))
