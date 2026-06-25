@@ -1,3 +1,4 @@
 ## 2024-05-19 - Use structs as Dictionary keys to prevent per-frame string allocation
 **Learning:** String concatenation for cache keys (like `pawn.ThingID + "|" + framing`) inside per-frame UI updates (like `OnGUI` overlay rendering via `GetActiveKeyForFraming`) creates massive garbage collection pressure.
 **Action:** Define a lightweight struct implementing `IEquatable<T>` (e.g. `PawnFramingKey` with `int pawnId` and `string framing`) and use it as the `Dictionary` key to completely eliminate allocations on cache hits.
+## 2024-06-25 - Prevent reading large files entirely into memory string arrays using File.ReadAllLines\n**Learning:** When reading files (especially in polling methods or Unity hot paths), `File.ReadAllLines` allocates a massive single string array, causing huge GC pressure. StoryLogTracker does this for the rimlog.txt file.\n**Action:** Use a `StreamReader` inside a `using` block, seek to the right line (or skip), and process it.
