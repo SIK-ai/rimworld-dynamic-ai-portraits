@@ -1430,7 +1430,7 @@ namespace AIPortraits
             if (Mouse.IsOver(tile))
             {
                 Widgets.DrawHighlight(tile);
-                TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
+                TooltipHandler.TipRegion(tile, "Click to preview or play " + (e.isVideo ? "video" : "image") + ".\n\nFile: " + System.IO.Path.GetFileName(e.path));
             }
 
             // Click
