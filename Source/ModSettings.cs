@@ -1776,6 +1776,7 @@ namespace AIPortraits
             ly += 24f;
 
             Rect newRow = new Rect(0f, ly, lw, 30f);
+            TooltipHandler.TipRegion(newRow, "Click to start a new prompt without a base image.");
             if (promptEngSelectedPortrait == null) Widgets.DrawBoxSolid(newRow, new Color(0.2f, 0.35f, 0.45f, 0.6f));
             else if (Mouse.IsOver(newRow)) Widgets.DrawHighlight(newRow);
             if (Widgets.ButtonInvisible(newRow))
@@ -1793,6 +1794,7 @@ namespace AIPortraits
             {
                 SavedPortrait sp = cachedSavedPortraits[i];
                 Rect spRow = new Rect(0f, ly, lw, 64f);
+                TooltipHandler.TipRegion(spRow, "Click to load this base portrait.");
                 if (sp == promptEngSelectedPortrait) Widgets.DrawBoxSolid(spRow, new Color(0.2f, 0.35f, 0.45f, 0.6f));
                 else if (Mouse.IsOver(spRow)) Widgets.DrawHighlight(spRow);
 
