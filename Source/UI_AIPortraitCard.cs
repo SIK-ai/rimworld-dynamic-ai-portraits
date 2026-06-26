@@ -77,6 +77,27 @@ namespace AIPortraits
         private static int                        lastWorldId       = -1;
         private static string                     lastWorldIdString = "global";
 
+        private static Dictionary<int, string> thingIdCache = new Dictionary<int, string>();
+        public static string GetCachedThingID(Pawn pawn)
+        {
+            string cached;
+            if (thingIdCache.TryGetValue(pawn.thingIDNumber, out cached)) return cached;
+            cached = pawn.ThingID;
+            thingIdCache[pawn.thingIDNumber] = cached;
+            return cached;
+        }
+
+        private static Dictionary<PawnFramingKey, string> imgKeyCache = new Dictionary<PawnFramingKey, string>();
+        public static string ImgKey(Pawn pawn, string framing)
+        {
+            PawnFramingKey key = new PawnFramingKey(pawn.thingIDNumber, framing);
+            string cached;
+            if (imgKeyCache.TryGetValue(key, out cached)) return cached;
+            cached = GetCachedThingID(pawn) + "_" + framing;
+            imgKeyCache[key] = cached;
+            return cached;
+        }
+
         public static void ClearAllCaches()
         {
             foreach (var kvp in loadedTextures)
@@ -96,6 +117,8 @@ namespace AIPortraits
             knownMissingFiles.Clear();
             videoStatus.Clear();
             videoError.Clear();
+            thingIdCache.Clear();
+            imgKeyCache.Clear();
             VideoPlaybackManager.StopPlayback();
         }
 
@@ -104,7 +127,7 @@ namespace AIPortraits
             if (AIPortraitsMod.settings != null && AIPortraitsMod.settings.pawnFraming != null)
             {
                 string val;
-                if (AIPortraitsMod.settings.pawnFraming.TryGetValue(pawn.ThingID, out val) && !string.IsNullOrEmpty(val))
+                if (AIPortraitsMod.settings.pawnFraming.TryGetValue(GetCachedThingID(pawn), out val) && !string.IsNullOrEmpty(val))
                     return val;
             }
             return "portrait";
@@ -129,7 +152,7 @@ namespace AIPortraits
             if (activeKeyCache.TryGetValue(cacheLookup, out cached))
                 return cached;
 
-            string built = lastWorldIdString + "_" + pawn.ThingID + "_" + framing;
+            string built = lastWorldIdString + "_" + GetCachedThingID(pawn) + "_" + framing;
             activeKeyCache[cacheLookup] = built;
             return built;
         }
@@ -235,7 +258,6 @@ namespace AIPortraits
 
         // ── Per-image generation Settings (helmet / gear-ref / reference-portrait) ────────
         // Keyed per pawn+framing so each portrait/bodyshot/special keeps its own values.
-        private static string ImgKey(Pawn pawn, string framing) { return pawn.ThingID + "_" + framing; }
 
         public static bool GetExcludeHelmet(Pawn pawn, string framing)
         {
@@ -512,7 +534,7 @@ namespace AIPortraits
             if (pawn == null) return GenerationStatus.Idle;
             GenerationStatus s;
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = ImgKey(pawn, framing);
             return requestStatus.TryGetValue(pawnKey, out s) ? s : GenerationStatus.Idle;
         }
 
@@ -521,7 +543,7 @@ namespace AIPortraits
             if (pawn == null) return null;
             string e;
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = ImgKey(pawn, framing);
             return requestError.TryGetValue(pawnKey, out e) ? e : null;
         }
 
@@ -530,7 +552,7 @@ namespace AIPortraits
         private static void TriggerGeneration(Pawn pawn, PawnState state, string diskCacheKey, string continuityToken)
         {
             string framing = state.framing ?? GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = ImgKey(pawn, framing);
 
             // Re-entrancy guard: never start a second image generation while one is in
             // flight for this pawn+framing (protects the per-frame auto-trigger path).
