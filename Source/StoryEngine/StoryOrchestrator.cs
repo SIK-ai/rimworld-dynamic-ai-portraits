@@ -23,7 +23,8 @@ namespace AIPortraits.StoryEngine
                 return;
 
             // Run once every 2000 ticks (~30 seconds of normal speed) to avoid heavy polling
-            if (Find.TickManager.TicksGame % 2000 == 0)
+            // Staggered by 1000 ticks to avoid running on the same tick as the 60k check
+            if (Find.TickManager.TicksGame % 2000 == 1000)
             {
                 StoryLogTracker.PollNativeLogs();
                 StoryLogTracker.PollExternalLogs();
