@@ -149,7 +149,7 @@ Switching framing triggers a new generation under a separate cache key, so each 
 
 ## Optional: Gemini Flash Prompt Engineering
 
-In API Settings → **Prompt Generation** section, switch from `No — Compiled Template` to `Gemini Flash Lite` (or a `Gemma 4` model — **26B** or **31B**). The mod will send pawn metadata to the model, which rewrites it into a creative, optimized image prompt before sending to your image backend.
+In API Settings → **Prompt Generation** section, select a model (e.g. `Gemini Flash Lite` or a `Gemma 4` model — **26B** or **31B**) and enter your API key. If a key is provided, the mod will send pawn metadata to the model, which rewrites it into a creative, optimized image prompt before sending to your image backend. Leaving the API key blank will automatically use the built-in compiled template.
 
 - Free Google AI Studio key works (same key as Imagen if you're already using it)
 - Costs ~$0.0001 per call on Gemini Flash Lite (essentially free)
