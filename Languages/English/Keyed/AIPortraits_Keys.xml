@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <AIPortraits_StoryBook_NoStories>No stories generated yet. Enable the Story Engine in Mod Settings and wait for a day to pass.</AIPortraits_StoryBook_NoStories>
+  <AIPortraits_StoryBook_NoFiles>No story files found in {0}</AIPortraits_StoryBook_NoFiles>
+  <AIPortraits_StoryBook_ErrorLoading>Error loading story: {0}</AIPortraits_StoryBook_ErrorLoading>
+  <AIPortraits_StoryBook_Title>Colony Storybook</AIPortraits_StoryBook_Title>
+  <AIPortraits_StoryBook_MissingPanel>[Missing Panel: {0}]</AIPortraits_StoryBook_MissingPanel>
+  <AIPortraits_StoryBook_OpenFolder>Open Folder</AIPortraits_StoryBook_OpenFolder>
+  <AIPortraits_StoryBook_ReloadStory>Reload Story</AIPortraits_StoryBook_ReloadStory>
+</LanguageData>
