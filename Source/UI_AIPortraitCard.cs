@@ -68,6 +68,19 @@ namespace AIPortraits
         private static Dictionary<string, PawnPortraitData>  portraitData   = new Dictionary<string, PawnPortraitData>();
         private static Dictionary<string, CachedState>       stateCache     = new Dictionary<string, CachedState>();
 
+        private static Dictionary<int, string>               thingIdCache   = new Dictionary<int, string>();
+        private static readonly string[] CachedFramings = new string[] { "portrait", "bodyshot", "special" };
+
+        public static string GetCachedThingID(Pawn pawn)
+        {
+            if (pawn == null) return "null_pawn";
+            string cached;
+            if (thingIdCache.TryGetValue(pawn.thingIDNumber, out cached)) return cached;
+            string built = pawn.def.defName + pawn.thingIDNumber.ToString();
+            thingIdCache[pawn.thingIDNumber] = built;
+            return built;
+        }
+
         // Per-frame perf optimisation (originally Jules-bot bolt/optimize-portrait-render-loop).
         // GetActiveKey is called every frame on every selected pawn; without caching it allocates
         // strings on every paint. knownMissingFiles avoids hammering File.Exists on locked-portrait
@@ -97,6 +110,7 @@ namespace AIPortraits
             videoStatus.Clear();
             videoError.Clear();
             VideoPlaybackManager.StopPlayback();
+            thingIdCache.Clear();
         }
 
         public static string GetActiveFraming(Pawn pawn)
@@ -104,7 +118,7 @@ namespace AIPortraits
             if (AIPortraitsMod.settings != null && AIPortraitsMod.settings.pawnFraming != null)
             {
                 string val;
-                if (AIPortraitsMod.settings.pawnFraming.TryGetValue(pawn.ThingID, out val) && !string.IsNullOrEmpty(val))
+                if (AIPortraitsMod.settings.pawnFraming.TryGetValue(AIPortraitsManager.GetCachedThingID(pawn), out val) && !string.IsNullOrEmpty(val))
                     return val;
             }
             return "portrait";
@@ -129,7 +143,7 @@ namespace AIPortraits
             if (activeKeyCache.TryGetValue(cacheLookup, out cached))
                 return cached;
 
-            string built = lastWorldIdString + "_" + pawn.ThingID + "_" + framing;
+            string built = lastWorldIdString + "_" + AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
             activeKeyCache[cacheLookup] = built;
             return built;
         }
@@ -155,7 +169,7 @@ namespace AIPortraits
                 string worldId = "global";
                 if (Find.World != null && Find.World.info != null)
                     worldId = Find.World.info.persistentRandomValue.ToString();
-                string legacyKey = worldId + "_" + pawn.ThingID;
+                string legacyKey = worldId + "_" + AIPortraitsManager.GetCachedThingID(pawn);
                 if (AIPortraitsMod.settings.activePortraits.TryGetValue(legacyKey, out path) && !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
                 {
                     return path;
@@ -214,7 +228,7 @@ namespace AIPortraits
         // live state across to a different shot.
         private static string VideoToggleKey(Pawn pawn)
         {
-            return pawn.ThingID + "_" + GetActiveFraming(pawn);
+            return AIPortraitsManager.GetCachedThingID(pawn) + "_" + GetActiveFraming(pawn);
         }
 
         public static bool IsVideoMode(Pawn pawn)
@@ -235,7 +249,7 @@ namespace AIPortraits
 
         // ── Per-image generation Settings (helmet / gear-ref / reference-portrait) ────────
         // Keyed per pawn+framing so each portrait/bodyshot/special keeps its own values.
-        private static string ImgKey(Pawn pawn, string framing) { return pawn.ThingID + "_" + framing; }
+        private static string ImgKey(Pawn pawn, string framing) { return AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing; }
 
         public static bool GetExcludeHelmet(Pawn pawn, string framing)
         {
@@ -272,7 +286,7 @@ namespace AIPortraits
             if (pawn == null) return null;
             int now = (Find.TickManager != null) ? Find.TickManager.TicksGame : 0;
             string framing = GetActiveFraming(pawn);
-            string cacheKey = pawn.ThingID + "_" + framing;
+            string cacheKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
 
             CachedState cs;
             if (stateCache.TryGetValue(cacheKey, out cs) && (now - cs.tickComputed) < StateCacheLifetimeTicks)
@@ -315,7 +329,7 @@ namespace AIPortraits
             string lockedPath = GetActivePortraitPath(pawn, GetActiveFraming(pawn));
             if (!string.IsNullOrEmpty(lockedPath))
             {
-                string lockedCacheKey = pawn.ThingID + "_" + GetActiveFraming(pawn) + LockedSuffix;
+                string lockedCacheKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + GetActiveFraming(pawn) + LockedSuffix;
 
                 // Memory fast-path (no I/O)
                 Texture2D lockedTex;
@@ -354,7 +368,7 @@ namespace AIPortraits
             if (!ShouldGenerateFor(pawn)) return null;
 
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
             string diskKey = GetActiveKey(pawn); // "worldId_pawnId_framing"
 
             // In-memory hit
@@ -375,11 +389,12 @@ namespace AIPortraits
             // We do not have the requested framing.
             // Check if the pawn has ANY portrait for ANY framing.
             bool hasAnyPortrait = false;
-            string[] allFramings = new[] { "portrait", "bodyshot", "special" };
-            foreach (string f in allFramings)
+
+            for (int i = 0; i < CachedFramings.Length; i++)
             {
+                string f = CachedFramings[i];
                 if (f == framing) continue;
-                string fPawnKey = pawn.ThingID + "_" + f;
+                string fPawnKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + f;
                 string fDiskKey = GetActiveKeyForFraming(pawn, f);
                 string fLockedPath = GetActivePortraitPath(pawn, f);
 
@@ -432,7 +447,7 @@ namespace AIPortraits
             if (!ShouldGenerateFor(pawn)) return;
 
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
 
             // Re-entrancy guard: ignore a refresh while an image generation is already
             // running for this pawn+framing (double-click, or racing the auto-trigger).
@@ -480,14 +495,14 @@ namespace AIPortraits
             }
             catch (Exception ex) { Log.Warning("[Dynamic AI Portraits] Could not clear video cache: " + ex.Message); }
 
-            string videoKey = pawn.ThingID + "_" + framing;
+            string videoKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
             videoStatus.Remove(videoKey);
             videoError.Remove(videoKey);
             VideoPlaybackManager.StopPlayback();
 
             // Reset request bookkeeping + force fresh state extraction
             activeRequests.Remove(pawnKey); requestStatus.Remove(pawnKey); requestError.Remove(pawnKey);
-            stateCache.Remove(pawn.ThingID + "_" + framing);
+            stateCache.Remove(AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing);
 
             PawnState state = PawnStateExtractor.ExtractState(pawn);
             if (state == null) return;
@@ -501,7 +516,7 @@ namespace AIPortraits
             if (pawn == null) return null;
             PawnPortraitData data;
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
             if (!portraitData.TryGetValue(pawnKey, out data)) return null;
             if (data.rawBytes == null || data.rawBytes.Length == 0) return null;
             return CacheManager.SavePortraitToDisk(pawn, data.style, framing, data.rawBytes);
@@ -512,7 +527,7 @@ namespace AIPortraits
             if (pawn == null) return GenerationStatus.Idle;
             GenerationStatus s;
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
             return requestStatus.TryGetValue(pawnKey, out s) ? s : GenerationStatus.Idle;
         }
 
@@ -521,16 +536,16 @@ namespace AIPortraits
             if (pawn == null) return null;
             string e;
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
             return requestError.TryGetValue(pawnKey, out e) ? e : null;
         }
 
         // `diskCacheKey` is the stable per-pawn-per-save key (worldId_pawnId_framing).
-        // The texture is stored in loadedTextures under pawn.ThingID + "_" + framing, and on disk under diskCacheKey.
+        // The texture is stored in loadedTextures under AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing, and on disk under diskCacheKey.
         private static void TriggerGeneration(Pawn pawn, PawnState state, string diskCacheKey, string continuityToken)
         {
             string framing = state.framing ?? GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
 
             // Re-entrancy guard: never start a second image generation while one is in
             // flight for this pawn+framing (protects the per-frame auto-trigger path).
@@ -656,7 +671,7 @@ namespace AIPortraits
             if (!ShouldGenerateFor(pawn)) return;
 
             string framing = GetActiveFraming(pawn);
-            string pawnKey = pawn.ThingID + "_" + framing;
+            string pawnKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
             string diskKey = GetActiveKey(pawn);
             PortraitStyle currentStyle = AIPortraitsMod.settings.portraitStyle;
 
@@ -778,7 +793,7 @@ namespace AIPortraits
         {
             if (pawn == null) return;
             string framing = GetActiveFraming(pawn);
-            string cacheKey = pawn.ThingID + "_" + framing + LockedSuffix;
+            string cacheKey = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing + LockedSuffix;
             Texture2D tex;
             if (loadedTextures.TryGetValue(cacheKey, out tex))
             {
@@ -799,7 +814,7 @@ namespace AIPortraits
             status = GenerationStatus.Idle;
             error = null;
             if (pawn == null) return;
-            string key = pawn.ThingID + "_" + GetActiveFraming(pawn);
+            string key = AIPortraitsManager.GetCachedThingID(pawn) + "_" + GetActiveFraming(pawn);
             videoStatus.TryGetValue(key, out status);
             videoError.TryGetValue(key, out error);
         }
@@ -808,7 +823,7 @@ namespace AIPortraits
         {
             if (pawn == null || pawn.Destroyed) return;
             string framing = GetActiveFraming(pawn);
-            string key = pawn.ThingID + "_" + framing;
+            string key = AIPortraitsManager.GetCachedThingID(pawn) + "_" + framing;
 
             // Re-entrancy guard: if a video is already generating for this pawn+framing,
             // ignore the re-fire (double-click, or manual refresh racing the auto-trigger).
