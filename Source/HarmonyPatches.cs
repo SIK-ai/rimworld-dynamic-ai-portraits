@@ -508,17 +508,59 @@ namespace AIPortraits
             return AccessTools.Method(typeof(Verse.PawnRenderNode_Apparel), "AppendRequests") != null;
         }
 
-        [HarmonyPrefix]
-        public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
+        [HarmonyTranspiler]
+        public static System.Collections.Generic.IEnumerable<CodeInstruction> Transpiler(System.Collections.Generic.IEnumerable<CodeInstruction> instructions, System.Reflection.Emit.ILGenerator il)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            var codes = new System.Collections.Generic.List<CodeInstruction>(instructions);
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                var helper = AccessTools.Method(typeof(Patch_PawnRenderNode_Apparel_AppendRequests), "ShouldSkip");
+                var apparelField = AccessTools.Field(typeof(Verse.PawnRenderNode_Apparel), "apparel");
+                var apparelProp = AccessTools.PropertyGetter(typeof(Verse.PawnRenderNode_Apparel), "Apparel");
+
+                if (helper != null && (apparelField != null || apparelProp != null) && codes.Count > 0)
                 {
-                    return false; // Skip appending draw requests!
+                    System.Reflection.Emit.Label skipLabel = il.DefineLabel();
+                    codes[0].labels.Add(skipLabel);
+
+                    var injection = new System.Collections.Generic.List<CodeInstruction>
+                    {
+                        new CodeInstruction(System.Reflection.Emit.OpCodes.Ldarg_0),
+                        apparelField != null
+                            ? new CodeInstruction(System.Reflection.Emit.OpCodes.Ldfld, apparelField)
+                            : new CodeInstruction(System.Reflection.Emit.OpCodes.Callvirt, apparelProp),
+                        new CodeInstruction(System.Reflection.Emit.OpCodes.Call, helper),
+                        new CodeInstruction(System.Reflection.Emit.OpCodes.Brfalse_S, skipLabel),
+                        new CodeInstruction(System.Reflection.Emit.OpCodes.Ret)
+                    };
+
+                    codes.InsertRange(0, injection);
                 }
             }
-            return true;
+            catch (System.Exception ex)
+            {
+                Verse.Log.Error("[AIPortraits] Transpiler failed: " + ex);
+            }
+            return codes;
+        }
+
+        public static bool ShouldSkip(RimWorld.Apparel apparel)
+        {
+            try
+            {
+                if (AsyncAIClient.isGeneratingRefPortrait && apparel != null)
+                {
+                    if (PromptCompiler.IsHeadgear(apparel))
+                    {
+                        return true; // Skip appending draw requests!
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Verse.Log.ErrorOnce("[AIPortraits] Error in ShouldSkip: " + ex, 1938472);
+            }
+            return false;
         }
     }
 }
