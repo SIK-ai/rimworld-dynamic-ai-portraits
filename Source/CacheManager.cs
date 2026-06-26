@@ -75,7 +75,7 @@ namespace AIPortraits
             }
 
             string safeName = SanitizeFileName(pawn.LabelShortCap);
-            string safeId = SanitizeFileName(pawn.ThingID);
+            string safeId = SanitizeFileName(AIPortraitsManager.GetCachedThingID(pawn));
             string newFolderName = safeName + "_" + safeId;
 
             string docs = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments);
