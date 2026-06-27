@@ -1777,16 +1777,23 @@ namespace AIPortraits
 
             Rect newRow = new Rect(0f, ly, lw, 30f);
             if (promptEngSelectedPortrait == null) Widgets.DrawBoxSolid(newRow, new Color(0.2f, 0.35f, 0.45f, 0.6f));
-            else if (Mouse.IsOver(newRow)) Widgets.DrawHighlight(newRow);
+            else Widgets.DrawHighlightIfMouseover(newRow);
+            TooltipHandler.TipRegion(newRow, "Start a fresh prompt without using an existing base image.");
             if (Widgets.ButtonInvisible(newRow))
             {
                 promptEngSelectedPortrait = null;
                 SeedPromptEngBuffer();
                 SoundDefOf.Click.PlayOneShotOnCamera(null);
             }
-            Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(new Rect(newRow.x + 6f, newRow.y, newRow.width - 6f, 30f), "+ New prompt (no base image)");
-            Text.Anchor = TextAnchor.UpperLeft;
+            try
+            {
+                Text.Anchor = TextAnchor.MiddleLeft;
+                Widgets.Label(new Rect(newRow.x + 6f, newRow.y, newRow.width - 6f, 30f), "+ New prompt (no base image)");
+            }
+            finally
+            {
+                Text.Anchor = TextAnchor.UpperLeft;
+            }
             ly += 34f;
 
             for (int i = 0; i < cachedSavedPortraits.Count; i++)
@@ -1794,18 +1801,25 @@ namespace AIPortraits
                 SavedPortrait sp = cachedSavedPortraits[i];
                 Rect spRow = new Rect(0f, ly, lw, 64f);
                 if (sp == promptEngSelectedPortrait) Widgets.DrawBoxSolid(spRow, new Color(0.2f, 0.35f, 0.45f, 0.6f));
-                else if (Mouse.IsOver(spRow)) Widgets.DrawHighlight(spRow);
+                else Widgets.DrawHighlightIfMouseover(spRow);
+                TooltipHandler.TipRegion(spRow, "Click to use this portrait as a base.\n\nPrompt:\n" + sp.prompt);
 
                 Rect thumbRect = new Rect(spRow.x + 2f, spRow.y + 2f, 60f, 60f);
                 Widgets.DrawBoxSolid(thumbRect, new Color(0.06f, 0.06f, 0.06f, 1f));
                 if (sp.texture != null) GUI.DrawTexture(thumbRect.ContractedBy(2f), sp.texture, ScaleMode.ScaleToFit);
 
-                Text.Font = GameFont.Tiny;
-                Text.Anchor = TextAnchor.MiddleLeft;
-                Widgets.Label(new Rect(thumbRect.xMax + 6f, spRow.y, spRow.width - 70f, 64f),
-                              sp.framingName + "\n" + sp.styleName + "\n" + sp.timestamp);
-                Text.Anchor = TextAnchor.UpperLeft;
-                Text.Font = GameFont.Small;
+                try
+                {
+                    Text.Font = GameFont.Tiny;
+                    Text.Anchor = TextAnchor.MiddleLeft;
+                    Widgets.Label(new Rect(thumbRect.xMax + 6f, spRow.y, spRow.width - 70f, 64f),
+                                  sp.framingName + "\n" + sp.styleName + "\n" + sp.timestamp);
+                }
+                finally
+                {
+                    Text.Anchor = TextAnchor.UpperLeft;
+                    Text.Font = GameFont.Small;
+                }
 
                 if (Widgets.ButtonInvisible(spRow))
                 {
