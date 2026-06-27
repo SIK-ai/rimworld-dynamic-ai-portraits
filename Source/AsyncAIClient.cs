@@ -1230,7 +1230,7 @@ namespace AIPortraits
             if (string.IsNullOrEmpty(thingId)) return null;
 
             Pawn selected = Find.Selector.SingleSelectedThing as Pawn;
-            if (selected != null && selected.ThingID == thingId) return selected;
+            if (selected != null && AIPortraits.AIPortraitsManager.GetCachedThingID(selected) == thingId) return selected;
 
             if (Find.Maps != null)
             {
@@ -1240,7 +1240,7 @@ namespace AIPortraits
                     {
                         foreach (Pawn p in map.mapPawns.AllPawns)
                         {
-                            if (p != null && p.ThingID == thingId)
+                            if (p != null && AIPortraits.AIPortraitsManager.GetCachedThingID(p) == thingId)
                                 return p;
                         }
                     }
@@ -1251,7 +1251,7 @@ namespace AIPortraits
             {
                 foreach (Pawn p in Find.World.worldPawns.AllPawnsAliveOrDead)
                 {
-                    if (p != null && p.ThingID == thingId)
+                    if (p != null && AIPortraits.AIPortraitsManager.GetCachedThingID(p) == thingId)
                         return p;
                 }
             }
