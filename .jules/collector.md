@@ -1,0 +1,4 @@
+## YYYY-MM-DD - GC Allocations Reduction
+**Observation:** `Pawn.ThingID` was creating significant garbage collection pressure because it returns `def.defName + thingIDNumber.ToString()` string every time it is accessed. Since this is used in UI render loops (OnGUI/ExtraOnGUI/Tick), it churns memory. Also, `foreach` loops in UI loops create enumerator allocations.
+**Learning:** Replaced `Pawn.ThingID` accesses with `GetCachedThingID(Pawn)` using a dictionary keyed by `Pawn.thingIDNumber` in `AIPortraitsManager`. Replaced array allocation `new string[] { "portrait", "bodyshot", "special" }` with a static read-only array and `foreach` loop with a `for` loop in `UI_AIPortraitCard.cs`. Changed other `foreach` loops to `for` or `while (enumerator.MoveNext())`.
+**Action:** Implemented caching for `ThingID` and removed per-frame allocations.

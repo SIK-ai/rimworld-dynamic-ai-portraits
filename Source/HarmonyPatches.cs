@@ -32,7 +32,7 @@ namespace AIPortraits
 
             if (!shouldDraw)
             {
-                DebugLog.LogOnChange("draw_" + (pawn != null ? pawn.ThingID : "none"), "DRAW",
+                DebugLog.LogOnChange("draw_" + (pawn != null ? AIPortraits.AIPortraitsManager.GetCachedThingID(pawn) : "none"), "DRAW",
                     "hidden (shouldDraw=false): pawnNull=" + (pawn == null) +
                     " tabOpen=" + (activePane != null && activePane.OpenTabType != null));
                 VideoPlaybackManager.StopPlayback();
@@ -91,7 +91,7 @@ namespace AIPortraits
             // for THIS framing (portrait/bodyshot/special each track their own still-vs-live
             // state), so the live state never carries across when switching shots or pawns.
             bool videoEnabled = AIPortraitsManager.IsVideoMode(pawn);
-            DebugLog.LogOnChange("draw_" + pawn.ThingID, "DRAW",
+            DebugLog.LogOnChange("draw_" + AIPortraits.AIPortraitsManager.GetCachedThingID(pawn), "DRAW",
                 "pawn=" + pawn.LabelShortCap + " framing=" + dispFraming + " live=" + videoEnabled +
                 " portraitNull=" + (portrait == null) + " status=" + status);
 
@@ -106,7 +106,7 @@ namespace AIPortraits
                     // is skipped inside EnsureMatted so its scenic background is kept. Until the
                     // matte finishes, StartPlayback falls back to the original mp4.
                     VideoMatteService.EnsureMatted(videoPath, dispFraming);
-                    VideoPlaybackManager.StartPlayback(pawn.ThingID, videoPath, dispFraming);
+                    VideoPlaybackManager.StartPlayback(AIPortraits.AIPortraitsManager.GetCachedThingID(pawn), videoPath, dispFraming);
                     Texture videoTex = VideoPlaybackManager.GetActiveTexture();
                     if (videoTex != null)
                     {
@@ -229,7 +229,7 @@ namespace AIPortraits
                 string currentFraming = "portrait";
                 string f;
                 if (AIPortraitsMod.settings != null && AIPortraitsMod.settings.pawnFraming != null &&
-                    AIPortraitsMod.settings.pawnFraming.TryGetValue(pawn.ThingID, out f))
+                    AIPortraitsMod.settings.pawnFraming.TryGetValue(AIPortraits.AIPortraitsManager.GetCachedThingID(pawn), out f))
                 {
                     currentFraming = f;
                 }
@@ -317,7 +317,7 @@ namespace AIPortraits
                 if (AIPortraitsMod.settings != null)
                 {
                     if (AIPortraitsMod.settings.pawnFraming == null) AIPortraitsMod.settings.pawnFraming = new System.Collections.Generic.Dictionary<string, string>();
-                    AIPortraitsMod.settings.pawnFraming[pawn.ThingID] = framingName;
+                    AIPortraitsMod.settings.pawnFraming[AIPortraits.AIPortraitsManager.GetCachedThingID(pawn)] = framingName;
                     AIPortraitsMod.Instance.WriteSettings();
                     SoundDefOf.Click.PlayOneShotOnCamera(null);
                     VideoPlaybackManager.StopPlayback();

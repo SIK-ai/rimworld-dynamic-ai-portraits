@@ -127,7 +127,7 @@ namespace AIPortraits
         // NOTE: GetStateHash() was removed. The mod no longer auto-regenerates portraits on
         // state change — once a pawn has a portrait it persists until manually refreshed via
         // the Pawn Gallery's "Create New Portrait" button. Cache keys are now plain pawn IDs
-        // (in-memory: pawn.ThingID; on-disk: AIPortraitsManager.GetActiveKey = worldId_pawnId).
+        // (in-memory: AIPortraits.AIPortraitsManager.GetCachedThingID(pawn); on-disk: AIPortraitsManager.GetActiveKey = worldId_pawnId).
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
@@ -140,11 +140,11 @@ namespace AIPortraits
             if (pawn == null) return null;
 
             PawnState s = new PawnState();
-            s.pawnId = pawn.ThingID;
+            s.pawnId = AIPortraits.AIPortraitsManager.GetCachedThingID(pawn);
 
             string frameVal;
             if (AIPortraitsMod.settings != null && AIPortraitsMod.settings.pawnFraming != null &&
-                AIPortraitsMod.settings.pawnFraming.TryGetValue(pawn.ThingID, out frameVal))
+                AIPortraitsMod.settings.pawnFraming.TryGetValue(AIPortraits.AIPortraitsManager.GetCachedThingID(pawn), out frameVal))
             {
                 s.framing = frameVal;
             }
