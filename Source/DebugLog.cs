@@ -37,7 +37,7 @@ namespace AIPortraits
             get
             {
                 try { return AIPortraitsMod.settings != null && AIPortraitsMod.settings.debugMode; }
-                catch { return false; }
+                catch (Exception ex) { if (Verse.Prefs.DevMode) Verse.Log.Warning("[Dynamic AI Portraits] Ignored exception in DebugLog: " + ex.Message); return false; }
             }
         }
 
@@ -80,7 +80,7 @@ namespace AIPortraits
             lock (gate)
             {
                 try { EnsureSession(); WriteRaw(DateTime.Now.ToString("HH:mm:ss.fff") + " [" + category + "] " + message); }
-                catch { }
+                catch (Exception ex) { if (Verse.Prefs.DevMode) Verse.Log.Warning("[Dynamic AI Portraits] Ignored exception in DebugLog: " + ex.Message); }
             }
         }
 
@@ -98,7 +98,7 @@ namespace AIPortraits
                 if (lastByKey.TryGetValue(dedupKey, out prev) && prev == message) return;
                 lastByKey[dedupKey] = message;
                 try { EnsureSession(); WriteRaw(DateTime.Now.ToString("HH:mm:ss.fff") + " [" + category + "] " + message); }
-                catch { }
+                catch (Exception ex) { if (Verse.Prefs.DevMode) Verse.Log.Warning("[Dynamic AI Portraits] Ignored exception in DebugLog: " + ex.Message); }
             }
         }
 
@@ -107,7 +107,7 @@ namespace AIPortraits
         private static string SafeOnnx()
         {
             try { return U2NetRemover.Available.ToString(); }
-            catch { return "?"; }
+            catch (Exception ex) { if (Verse.Prefs.DevMode) Verse.Log.Warning("[Dynamic AI Portraits] Ignored exception in DebugLog: " + ex.Message); return "?"; }
         }
 
         // ── internals (all called under `gate`) ──────────────────────────────────────
@@ -131,7 +131,7 @@ namespace AIPortraits
                 File.AppendAllText(sessionFile, "... [debug log size cap reached; further entries suppressed] ..." + Environment.NewLine);
         }
 
-        private static void TryWrite(string line) { try { WriteRaw(line); } catch { } }
+        private static void TryWrite(string line) { try { WriteRaw(line); } catch (Exception ex) { if (Verse.Prefs.DevMode) Verse.Log.Warning("[Dynamic AI Portraits] Ignored exception in DebugLog: " + ex.Message); } }
 
         private static void Prune(string dir)
         {
@@ -141,11 +141,11 @@ namespace AIPortraits
                 files.Sort();   // names are timestamp-sortable
                 while (files.Count > KeepSessions)
                 {
-                    try { File.Delete(files[0]); } catch { }
+                    try { File.Delete(files[0]); } catch (Exception ex) { if (Verse.Prefs.DevMode) Verse.Log.Warning("[Dynamic AI Portraits] Ignored exception in DebugLog: " + ex.Message); }
                     files.RemoveAt(0);
                 }
             }
-            catch { }
+            catch (Exception ex) { if (Verse.Prefs.DevMode) Verse.Log.Warning("[Dynamic AI Portraits] Ignored exception in DebugLog: " + ex.Message); }
         }
     }
 }
