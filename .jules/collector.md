@@ -1,0 +1,3 @@
+## 2026-06-28 - Optimizing pawn.ThingID GC pressure
+**Learning:** reading `Pawn.ThingID` creates a new string allocation on every access (`def.defName + thingIDNumber.ToString()`). Since `pawn.ThingID` was being accessed extensively in the UI tick and rendering loops (for keys in dictionaries and caching paths), it caused substantial Garbage Collection (GC) pressure.
+**Action:** Implemented `AIPortraitsManager.GetCachedThingID(pawn)` which uses a `Dictionary<int, string> cachedThingIDs` keyed by the integer `pawn.thingIDNumber`. The caching mechanism is cleared alongside other caches inside `ClearAllCaches()`. We then globally replaced instances of `pawn.ThingID` with `AIPortraitsManager.GetCachedThingID(pawn)` to completely eliminate these allocations in hot paths.
