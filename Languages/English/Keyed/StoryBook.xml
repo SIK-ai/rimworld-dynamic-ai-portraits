@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+    <AIP_StoryBookTitle>Colony Storybook</AIP_StoryBookTitle>
+    <AIP_StoryBookNoStories>No stories generated yet. Enable the Story Engine in Mod Settings and wait for a day to pass.</AIP_StoryBookNoStories>
+    <AIP_StoryBookNoFiles>No story files found in {0}</AIP_StoryBookNoFiles>
+    <AIP_StoryBookErrorLoading>Error loading story: {0}</AIP_StoryBookErrorLoading>
+    <AIP_StoryBookMissingPanel>[Missing Panel: {0}]</AIP_StoryBookMissingPanel>
+    <AIP_StoryBookOpenFolder>Open Folder</AIP_StoryBookOpenFolder>
+    <AIP_StoryBookReloadStory>Reload Story</AIP_StoryBookReloadStory>
+</LanguageData>
