@@ -216,10 +216,14 @@ namespace AIPortraits
             }
 
             // ── XENOTYPE & GENES ──────────────────────────────────────────────────
+            bool isHarActive = ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null;
+
             if (pawn.genes != null)
             {
                 // Xenotype
-                if (pawn.genes.Xenotype != null)
+                if (isHarActive && pawn.def != null && pawn.def.defName != "Human")
+                    s.xenotype = pawn.def.label;
+                else if (pawn.genes.Xenotype != null)
                     s.xenotype = pawn.genes.Xenotype.label;
                 else
                     s.xenotype = "human";
@@ -271,7 +275,10 @@ namespace AIPortraits
             }
             else
             {
-                s.xenotype = "human";
+                if (isHarActive && pawn.def != null && pawn.def.defName != "Human")
+                    s.xenotype = pawn.def.label;
+                else
+                    s.xenotype = "human";
             }
 
             // ── EQUIPMENT ─────────────────────────────────────────────────────────
@@ -353,6 +360,8 @@ namespace AIPortraits
                 int tribalCount  = 0;
                 int royalCount   = 0;
 
+                bool isCeActive = ModLister.GetActiveModWithIdentifier("CETeam.CombatExtended") != null;
+
                 foreach (Apparel item in pawn.apparel.WornApparel)
                 {
                     if (item.def == null) continue;
@@ -365,6 +374,12 @@ namespace AIPortraits
                         labelLc.Contains("leggings") || labelLc.Contains("skirt") || labelLc.Contains("boots") ||
                         labelLc.Contains("shoes") || labelLc.Contains("socks") || labelLc.Contains("footwear") ||
                         labelLc.Contains("belt") || labelLc.Contains("holster"))
+                    {
+                        continue;
+                    }
+
+                    // Combat Extended compatibility: skip tactical backpacks and ammo pouches
+                    if (isCeActive && (defLc.Contains("backpack") || defLc.Contains("ammo") || defLc.Contains("loadout") || defLc.Contains("tacvest")))
                     {
                         continue;
                     }
