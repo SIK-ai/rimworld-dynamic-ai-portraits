@@ -508,17 +508,33 @@ namespace AIPortraits
             return AccessTools.Method(typeof(Verse.PawnRenderNode_Apparel), "AppendRequests") != null;
         }
 
-        [HarmonyPrefix]
-        public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
+        [HarmonyTranspiler]
+        public static System.Collections.Generic.IEnumerable<CodeInstruction> Transpiler(System.Collections.Generic.IEnumerable<CodeInstruction> instructions, System.Reflection.Emit.ILGenerator il)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            var insts = new System.Collections.Generic.List<CodeInstruction>(instructions);
+            System.Reflection.Emit.Label skipReturn = il.DefineLabel();
+
+            if (insts.Count > 0)
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
-                {
-                    return false; // Skip appending draw requests!
-                }
+                insts[0].labels.Add(skipReturn);
             }
-            return true;
+
+            var injected = new System.Collections.Generic.List<CodeInstruction>
+            {
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Ldsfld, AccessTools.Field(typeof(AsyncAIClient), nameof(AsyncAIClient.isGeneratingRefPortrait))),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Brfalse_S, skipReturn),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Ldarg_0),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Ldfld, AccessTools.Field(typeof(Verse.PawnRenderNode_Apparel), "apparel")),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Brfalse_S, skipReturn),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Ldarg_0),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Ldfld, AccessTools.Field(typeof(Verse.PawnRenderNode_Apparel), "apparel")),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Call, AccessTools.Method(typeof(PromptCompiler), nameof(PromptCompiler.IsHeadgear))),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Brfalse_S, skipReturn),
+                new CodeInstruction(System.Reflection.Emit.OpCodes.Ret)
+            };
+
+            insts.InsertRange(0, injected);
+            return insts;
         }
     }
 }
