@@ -1427,11 +1427,8 @@ namespace AIPortraits
             }
 
             // Hover + tooltip
-            if (Mouse.IsOver(tile))
-            {
-                Widgets.DrawHighlight(tile);
-                TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
-            }
+            Widgets.DrawHighlightIfMouseover(tile);
+            TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
 
             // Click
             if (Widgets.ButtonInvisible(tile))
