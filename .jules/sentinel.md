@@ -1,0 +1,4 @@
+## 2024-05-18 - Prevent API Key Leakage in Error Responses
+**Vulnerability:** Several callbacks in `AsyncAIClient.cs` returned error messages from UnityWebRequest directly to callbacks without scrubbing API keys. This is especially dangerous when the requested URL contains API keys as query parameters (e.g., Google APIs) or when the response body echoes the request.
+**Learning:** Even when `SanitizeLog` is used for `Log.Error`/`Log.Warning`, error messages passed to callbacks might eventually be logged or displayed in the UI by the caller. All external API error surfaces must be scrubbed.
+**Prevention:** Ensure that every single failure path (HTTP errors, parsing errors, timeout errors) that includes request info (`request.error`, `request.downloadHandler.text`) runs through `SanitizeLog` or manual `Replace(apiKey, "[REDACTED]")` before being passed up the chain via callbacks.
