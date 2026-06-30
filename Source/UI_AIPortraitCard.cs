@@ -77,6 +77,8 @@ namespace AIPortraits
         private static int                        lastWorldId       = -1;
         private static string                     lastWorldIdString = "global";
 
+        private static readonly string[]          CachedAllFramings = new[] { "portrait", "bodyshot", "special" };
+
         public static void ClearAllCaches()
         {
             foreach (var kvp in loadedTextures)
@@ -375,9 +377,9 @@ namespace AIPortraits
             // We do not have the requested framing.
             // Check if the pawn has ANY portrait for ANY framing.
             bool hasAnyPortrait = false;
-            string[] allFramings = new[] { "portrait", "bodyshot", "special" };
-            foreach (string f in allFramings)
+            for (int i = 0; i < CachedAllFramings.Length; i++)
             {
+                string f = CachedAllFramings[i];
                 if (f == framing) continue;
                 string fPawnKey = pawn.ThingID + "_" + f;
                 string fDiskKey = GetActiveKeyForFraming(pawn, f);
