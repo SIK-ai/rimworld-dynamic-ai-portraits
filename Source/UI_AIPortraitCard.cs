@@ -145,7 +145,7 @@ namespace AIPortraits
             if (AIPortraitsMod.settings == null || AIPortraitsMod.settings.activePortraits == null) return null;
             string key = GetActiveKeyForFraming(pawn, framing);
             string path;
-            if (AIPortraitsMod.settings.activePortraits.TryGetValue(key, out path) && !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+            if (AIPortraitsMod.settings.activePortraits.TryGetValue(key, out path) && !string.IsNullOrEmpty(path))
             {
                 return path;
             }
@@ -156,7 +156,7 @@ namespace AIPortraits
                 if (Find.World != null && Find.World.info != null)
                     worldId = Find.World.info.persistentRandomValue.ToString();
                 string legacyKey = worldId + "_" + pawn.ThingID;
-                if (AIPortraitsMod.settings.activePortraits.TryGetValue(legacyKey, out path) && !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+                if (AIPortraitsMod.settings.activePortraits.TryGetValue(legacyKey, out path) && !string.IsNullOrEmpty(path))
                 {
                     return path;
                 }
