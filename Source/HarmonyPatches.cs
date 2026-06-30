@@ -508,17 +508,43 @@ namespace AIPortraits
             return AccessTools.Method(typeof(Verse.PawnRenderNode_Apparel), "AppendRequests") != null;
         }
 
-        [HarmonyPrefix]
-        public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
+        public static bool ShouldSkip(RimWorld.Apparel apparel)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            if (AsyncAIClient.isGeneratingRefPortrait && apparel != null)
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (PromptCompiler.IsHeadgear(apparel))
                 {
-                    return false; // Skip appending draw requests!
+                    return true;
                 }
             }
-            return true;
+            return false;
+        }
+
+        [HarmonyTranspiler]
+        public static System.Collections.Generic.IEnumerable<HarmonyLib.CodeInstruction> Transpiler(System.Collections.Generic.IEnumerable<HarmonyLib.CodeInstruction> instructions, System.Reflection.Emit.ILGenerator il)
+        {
+            try
+            {
+                var codes = new System.Collections.Generic.List<HarmonyLib.CodeInstruction>(instructions);
+                var endLabel = il.DefineLabel();
+                codes[codes.Count - 1].labels.Add(endLabel);
+
+                var injection = new System.Collections.Generic.List<HarmonyLib.CodeInstruction>
+                {
+                    new HarmonyLib.CodeInstruction(System.Reflection.Emit.OpCodes.Ldarg_0),
+                    new HarmonyLib.CodeInstruction(System.Reflection.Emit.OpCodes.Ldfld, HarmonyLib.AccessTools.Field(typeof(Verse.PawnRenderNode_Apparel), "apparel")),
+                    new HarmonyLib.CodeInstruction(System.Reflection.Emit.OpCodes.Call, HarmonyLib.AccessTools.Method(typeof(Patch_PawnRenderNode_Apparel_AppendRequests), nameof(ShouldSkip))),
+                    new HarmonyLib.CodeInstruction(System.Reflection.Emit.OpCodes.Brtrue, endLabel)
+                };
+
+                injection.AddRange(codes);
+                return injection;
+            }
+            catch (System.Exception ex)
+            {
+                Verse.Log.Error("[Dynamic AI Portraits] Transpiler failed: " + ex);
+                return instructions;
+            }
         }
     }
 }
