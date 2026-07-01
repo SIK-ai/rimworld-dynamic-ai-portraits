@@ -490,9 +490,16 @@ namespace AIPortraits
         [HarmonyPostfix]
         public static void Postfix(Window __instance)
         {
-            if (__instance is MainTabWindow_Inspect)
+            try
             {
-                VideoPlaybackManager.StopPlayback();
+                if (__instance is MainTabWindow_Inspect)
+                {
+                    VideoPlaybackManager.StopPlayback();
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Verse.Log.WarningOnce("[Dynamic AI Portraits] Error in Window PostClose patch: " + ex.Message, 592813);
             }
         }
     }
@@ -511,12 +518,19 @@ namespace AIPortraits
         [HarmonyPrefix]
         public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
                 {
-                    return false; // Skip appending draw requests!
+                    if (PromptCompiler.IsHeadgear(___apparel))
+                    {
+                        return false; // Skip appending draw requests!
+                    }
                 }
+            }
+            catch (System.Exception ex)
+            {
+                Verse.Log.WarningOnce("[Dynamic AI Portraits] Error in PawnRenderNode_Apparel_AppendRequests Prefix: " + ex.Message, 837462);
             }
             return true;
         }
