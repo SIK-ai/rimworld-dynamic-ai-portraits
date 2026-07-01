@@ -1391,10 +1391,7 @@ namespace AIPortraits
                         // Tooltip and Click Action for Selection
                         TooltipHandler.TipRegion(imgRect, "Click to select this image and view/edit its prompt.\n\nPrompt:\n" + sp.prompt);
 
-                        if (Mouse.IsOver(imgRect))
-                        {
-                            Widgets.DrawHighlight(imgRect);
-                        }
+                        Widgets.DrawHighlightIfMouseover(imgRect);
 
                         if (Widgets.ButtonInvisible(imgRect))
                         {
@@ -1617,6 +1614,7 @@ namespace AIPortraits
             if (selectedSavedPortrait == null)
             {
                 GUI.enabled = false;
+                TooltipHandler.TipRegion(btnSavePrompt, "Select a saved portrait first to enable saving its text sibling.");
             }
             if (Widgets.ButtonText(btnSavePrompt, "Save Text Sibling"))
             {
@@ -1642,6 +1640,7 @@ namespace AIPortraits
             if (isGenRunning)
             {
                 GUI.enabled = false;
+                TooltipHandler.TipRegion(btnGenerate, "Currently generating. Please wait.");
             }
             string genLabel = isGenRunning ? "Generating..." : "Generate Custom";
             if (Widgets.ButtonText(btnGenerate, genLabel))
@@ -1777,7 +1776,7 @@ namespace AIPortraits
 
             Rect newRow = new Rect(0f, ly, lw, 30f);
             if (promptEngSelectedPortrait == null) Widgets.DrawBoxSolid(newRow, new Color(0.2f, 0.35f, 0.45f, 0.6f));
-            else if (Mouse.IsOver(newRow)) Widgets.DrawHighlight(newRow);
+            else Widgets.DrawHighlightIfMouseover(newRow);
             if (Widgets.ButtonInvisible(newRow))
             {
                 promptEngSelectedPortrait = null;
@@ -1794,7 +1793,7 @@ namespace AIPortraits
                 SavedPortrait sp = cachedSavedPortraits[i];
                 Rect spRow = new Rect(0f, ly, lw, 64f);
                 if (sp == promptEngSelectedPortrait) Widgets.DrawBoxSolid(spRow, new Color(0.2f, 0.35f, 0.45f, 0.6f));
-                else if (Mouse.IsOver(spRow)) Widgets.DrawHighlight(spRow);
+                else Widgets.DrawHighlightIfMouseover(spRow);
 
                 Rect thumbRect = new Rect(spRow.x + 2f, spRow.y + 2f, 60f, 60f);
                 Widgets.DrawBoxSolid(thumbRect, new Color(0.06f, 0.06f, 0.06f, 1f));
@@ -1963,7 +1962,11 @@ namespace AIPortraits
             Rect bReset = new Rect(bGen.xMax + 5f, ry, bw, 28f);
             GenerationStatus gs = AIPortraitsManager.GetStatus(selectedPawn);
             bool genRunning = (gs == GenerationStatus.Generating);
-            if (genRunning) GUI.enabled = false;
+            if (genRunning)
+            {
+                GUI.enabled = false;
+                TooltipHandler.TipRegion(bGen, "Currently generating. Please wait.");
+            }
             if (Widgets.ButtonText(bGen, genRunning ? "Generating..." : "Generate"))
             {
                 AIPortraitsManager.TriggerCustomGeneration(selectedPawn, promptEngBuffer);
@@ -1985,7 +1988,11 @@ namespace AIPortraits
                 Messages.Message("Prompt copied to clipboard.", MessageTypeDefOf.TaskCompletion, false);
             }
             bool canSave = promptEngSelectedPortrait != null && !string.IsNullOrEmpty(promptEngSelectedPortrait.txtPath);
-            if (!canSave) GUI.enabled = false;
+            if (!canSave)
+            {
+                GUI.enabled = false;
+                TooltipHandler.TipRegion(bSave, "Select a base portrait with an existing text file to save the prompt.");
+            }
             if (Widgets.ButtonText(bSave, "Save to .txt"))
             {
                 try
