@@ -1617,6 +1617,7 @@ namespace AIPortraits
             if (selectedSavedPortrait == null)
             {
                 GUI.enabled = false;
+                TooltipHandler.TipRegion(btnSavePrompt, "Select a saved portrait first to save text sibling.");
             }
             if (Widgets.ButtonText(btnSavePrompt, "Save Text Sibling"))
             {
@@ -1642,6 +1643,7 @@ namespace AIPortraits
             if (isGenRunning)
             {
                 GUI.enabled = false;
+                TooltipHandler.TipRegion(btnGenerate, "A portrait is currently being generated. Please wait for it to finish.");
             }
             string genLabel = isGenRunning ? "Generating..." : "Generate Custom";
             if (Widgets.ButtonText(btnGenerate, genLabel))
@@ -1985,7 +1987,11 @@ namespace AIPortraits
                 Messages.Message("Prompt copied to clipboard.", MessageTypeDefOf.TaskCompletion, false);
             }
             bool canSave = promptEngSelectedPortrait != null && !string.IsNullOrEmpty(promptEngSelectedPortrait.txtPath);
-            if (!canSave) GUI.enabled = false;
+            if (!canSave)
+            {
+                GUI.enabled = false;
+                TooltipHandler.TipRegion(bSave, "Select a base portrait with an existing .txt file to save edits.");
+            }
             if (Widgets.ButtonText(bSave, "Save to .txt"))
             {
                 try
