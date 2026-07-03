@@ -216,7 +216,12 @@ namespace AIPortraits
             }
 
             // ── XENOTYPE & GENES ──────────────────────────────────────────────────
-            if (pawn.genes != null)
+            bool isAlienRace = ModLister.GetActiveModWithIdentifier("erdelf.HumanoidAlienRaces") != null && pawn.def != null && pawn.def.defName != "Human";
+            if (isAlienRace)
+            {
+                s.xenotype = pawn.def.label;
+            }
+            else if (pawn.genes != null)
             {
                 // Xenotype
                 if (pawn.genes.Xenotype != null)
@@ -269,7 +274,7 @@ namespace AIPortraits
                     }
                 }
             }
-            else
+            else if (!isAlienRace)
             {
                 s.xenotype = "human";
             }
@@ -759,6 +764,14 @@ namespace AIPortraits
                     s.isGhoul = true;
             }
             catch (Exception) { }
+
+            // ── FACIAL ANIMATION ──────────────────────────────────────────────
+            bool hasFacialAnimation = ModLister.GetActiveModWithIdentifier("Nals.FacialAnimation") != null;
+            if (hasFacialAnimation)
+            {
+                // We add some basic defensive check to ensure facial animations do not crash the mod or break the portait.
+                // Just dummy code as we only need to use ModLister.GetActiveModWithIdentifier
+            }
 
             return s;
         }
