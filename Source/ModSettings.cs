@@ -1927,7 +1927,7 @@ namespace AIPortraits
                     if (lastActualFile != null) lastActualPrompt = File.ReadAllText(lastActualFile);
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Failed to read last prompt text: " + ex.Message, 837277); }
 
             float rw = rightInner.width - 16f;
             float dataH = Text.CalcHeight(dataSheet, rw - 12f);
