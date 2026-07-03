@@ -56,7 +56,7 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 ### 💎 Google Imagen 4 — Best quality
 - $0.02 per image (Fast tier).
 - ~3s per portrait, **true transparent PNG output**.
-- Models: `imagen-4.0-fast`, `imagen-4.0-generate`, `imagen-4.0-ultra`.
+- Models: `imagen-3.0-fast-generate-001`, `imagen-4.0-fast-generate-001`, `imagen-4.0-generate-001`, `imagen-4.0-ultra-generate-001`, `nanobanana`, `nanobanana-2`, `nanobanana-pro`.
 - **Setup:** get a free API key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey), paste it.
 - Best for: high-quality style adherence and native transparency.
 
@@ -69,7 +69,7 @@ The mod's **API Settings** tab allows configuring your preferred provider and mo
 
 ### 🤗 HuggingFace Inference — Limited free
 - Small monthly free credit, then pay-as-you-go.
-- Models: FLUX.1-schnell, FLUX.1-dev, SDXL.
+- Models: `black-forest-labs/FLUX.1-schnell`, `black-forest-labs/FLUX.1-dev`, `stabilityai/stable-diffusion-xl-base-1.0`.
 - ~30s–2min on cold start, then fast.
 - **Setup:** create a token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
 
