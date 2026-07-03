@@ -75,7 +75,7 @@ namespace AIPortraits
                 UnityEngine.Object.DontDestroyOnLoad(go);
                 VideoMatteProcessor proc = go.AddComponent<VideoMatteProcessor>();
                 proc.Begin(mp4Path, delegate { lock (inProgress) { inProgress.Remove(mp4Path); } });
-                Log.Message("[Dynamic AI Portraits] Video matte queued (" + framing + "): " + Path.GetFileName(mp4Path));
+                if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Video matte queued (" + framing + "): " + Path.GetFileName(mp4Path));
             }
             catch (Exception ex)
             {
@@ -103,7 +103,7 @@ namespace AIPortraits
             mp4Path = path;
             outDir = VideoMatteService.MatteDir(path);
             onDone = done;
-            try { Directory.CreateDirectory(outDir); } catch { }
+            try { Directory.CreateDirectory(outDir); } catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Failed to create matte directory: " + ex.Message, 837263); }
 
             vp = gameObject.AddComponent<VideoPlayer>();
             vp.playOnAwake = false;
@@ -180,7 +180,7 @@ namespace AIPortraits
             // the leftover background to ~0.1%.
             int wpx = width, hpx = height;
             const byte AlphaFloor = 48;   // faint low-confidence alpha below this -> transparent
-            Log.Message("[Dynamic AI Portraits] Video matte START: " + n + " frames (per-frame, temporal window) -> " + outDir);
+            if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Video matte START: " + n + " frames (per-frame, temporal window) -> " + outDir);
             List<byte[]> alphas = new List<byte[]>(n);
             for (int i = 0; i < n; i++)
             {
@@ -190,7 +190,7 @@ namespace AIPortraits
                 ThreadPool.QueueUserWorkItem(delegate
                 {
                     try { alpha = U2NetRemover.ComputeAlpha(frame, wpx, hpx); }
-                    catch { alpha = null; }
+                    catch (Exception ex) { alpha = null; Log.WarningOnce("[Dynamic AI Portraits] Failed to decode alpha frame: " + ex.Message, 837266); }
                     threadDone = true;
                 });
                 while (!threadDone) yield return null;      // keep the game responsive
@@ -206,7 +206,7 @@ namespace AIPortraits
                     }
                 }
                 alphas.Add(a);
-                if ((i % 24) == 0) Log.Message("[Dynamic AI Portraits] matte alpha pass " + i + "/" + n);
+                if ((i % 24) == 0 && Prefs.DevMode) Log.Message("[Dynamic AI Portraits] matte alpha pass " + i + "/" + n);
                 yield return null;
             }
 
@@ -286,14 +286,14 @@ namespace AIPortraits
                 }
                 catch (Exception ex) { Log.Warning("[Dynamic AI Portraits] frame write failed: " + ex.Message); }
 
-                if ((i % 24) == 0) Log.Message("[Dynamic AI Portraits] matte write pass " + i + "/" + n);
+                if ((i % 24) == 0 && Prefs.DevMode) Log.Message("[Dynamic AI Portraits] matte write pass " + i + "/" + n);
                 yield return null;
             }
 
             double fps = (vp != null && vp.frameRate > 0f) ? vp.frameRate : 24.0;
             try { File.WriteAllText(Path.Combine(outDir, "manifest.txt"), written + "\n" + fps.ToString("0.###")); }
-            catch { }
-            Log.Message("[Dynamic AI Portraits] Video matte complete: " + written + " frames -> " + outDir);
+            catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Failed to write manifest: " + ex.Message, 837267); }
+            if (Prefs.DevMode) Log.Message("[Dynamic AI Portraits] Video matte complete: " + written + " frames -> " + outDir);
             Finish();
         }
 
@@ -395,8 +395,8 @@ namespace AIPortraits
 
         private void Finish()
         {
-            try { if (rt != null) { rt.Release(); UnityEngine.Object.Destroy(rt); } } catch { }
-            try { if (readback != null) UnityEngine.Object.Destroy(readback); } catch { }
+            try { if (rt != null) { rt.Release(); UnityEngine.Object.Destroy(rt); } } catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Failed to clean up render texture: " + ex.Message, 837264); }
+            try { if (readback != null) UnityEngine.Object.Destroy(readback); } catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Failed to clean up readback texture: " + ex.Message, 837265); }
             captured.Clear();
             Action cb = onDone; onDone = null;
             if (cb != null) cb();
@@ -460,7 +460,7 @@ namespace AIPortraits
                 }
                 return t;
             }
-            catch { return null; }
+            catch (Exception ex) { Log.WarningOnce("[Dynamic AI Portraits] Texture memory allocation failed: " + ex.Message, 837268); return null; }
         }
 
         public void Dispose()
