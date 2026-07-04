@@ -1927,7 +1927,7 @@ namespace AIPortraits
                     if (lastActualFile != null) lastActualPrompt = File.ReadAllText(lastActualFile);
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Verse.Log.WarningOnce("[Dynamic AI Portraits] Error in mod settings: " + ex.Message, ex.Message.GetHashCode()); }
 
             float rw = rightInner.width - 16f;
             float dataH = Text.CalcHeight(dataSheet, rw - 12f);
