@@ -74,8 +74,20 @@ namespace AIPortraits
         // paths the user has deleted.
         private static Dictionary<PawnFramingKey, string> activeKeyCache    = new Dictionary<PawnFramingKey, string>();
         private static HashSet<string>            knownMissingFiles = new HashSet<string>();
+        private static Dictionary<string, bool>   fileExistsCache   = new Dictionary<string, bool>();
         private static int                        lastWorldId       = -1;
         private static string                     lastWorldIdString = "global";
+
+        private static bool CachedFileExists(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            bool exists;
+            if (fileExistsCache.TryGetValue(path, out exists))
+                return exists;
+            exists = System.IO.File.Exists(path);
+            fileExistsCache[path] = exists;
+            return exists;
+        }
 
         public static void ClearAllCaches()
         {
@@ -94,6 +106,7 @@ namespace AIPortraits
             stateCache.Clear();
             activeKeyCache.Clear();
             knownMissingFiles.Clear();
+            fileExistsCache.Clear();
             videoStatus.Clear();
             videoError.Clear();
             VideoPlaybackManager.StopPlayback();
@@ -145,7 +158,7 @@ namespace AIPortraits
             if (AIPortraitsMod.settings == null || AIPortraitsMod.settings.activePortraits == null) return null;
             string key = GetActiveKeyForFraming(pawn, framing);
             string path;
-            if (AIPortraitsMod.settings.activePortraits.TryGetValue(key, out path) && !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+            if (AIPortraitsMod.settings.activePortraits.TryGetValue(key, out path) && !string.IsNullOrEmpty(path) && CachedFileExists(path))
             {
                 return path;
             }
@@ -156,7 +169,7 @@ namespace AIPortraits
                 if (Find.World != null && Find.World.info != null)
                     worldId = Find.World.info.persistentRandomValue.ToString();
                 string legacyKey = worldId + "_" + pawn.ThingID;
-                if (AIPortraitsMod.settings.activePortraits.TryGetValue(legacyKey, out path) && !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+                if (AIPortraitsMod.settings.activePortraits.TryGetValue(legacyKey, out path) && !string.IsNullOrEmpty(path) && CachedFileExists(path))
                 {
                     return path;
                 }
@@ -186,7 +199,7 @@ namespace AIPortraits
         {
             if (pawn == null) return null;
             string path = GetActivePortraitPath(pawn, framing);
-            if (!string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+            if (!string.IsNullOrEmpty(path) && CachedFileExists(path))
             {
                 try { return System.IO.File.ReadAllBytes(path); }
                 catch (Exception ex)
@@ -198,7 +211,7 @@ namespace AIPortraits
             if (framing != "portrait")
             {
                 string fallbackPath = GetActivePortraitPath(pawn, "portrait");
-                if (!string.IsNullOrEmpty(fallbackPath) && System.IO.File.Exists(fallbackPath))
+                if (!string.IsNullOrEmpty(fallbackPath) && CachedFileExists(fallbackPath))
                 {
                     try { return System.IO.File.ReadAllBytes(fallbackPath); }
                     catch { }
@@ -326,7 +339,7 @@ namespace AIPortraits
                 // knownMissingFiles is cleared whenever a portrait is re-saved or world changes.
                 if (!knownMissingFiles.Contains(lockedPath))
                 {
-                    if (System.IO.File.Exists(lockedPath))
+                    if (CachedFileExists(lockedPath))
                     {
                         try
                         {
