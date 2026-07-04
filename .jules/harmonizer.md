@@ -1,0 +1,2 @@
+## YYYY-MM-DD - Defensive Prefix Patching
+**Learning:** Destructive prefixes (`return false`) are a compatibility risk. When skipping original game methods in a Prefix, wrapping the logic in a `try/catch` that returns `true` on failure ensures a fail-silent fallback. This prevents mod initialization errors or runtime crashes from cascading, allowing the original game method to execute safely if our custom logic throws an exception.
