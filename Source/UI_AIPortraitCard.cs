@@ -1427,10 +1427,10 @@ namespace AIPortraits
             }
 
             // Hover + tooltip
+            TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
             if (Mouse.IsOver(tile))
             {
                 Widgets.DrawHighlight(tile);
-                TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
             }
 
             // Click
