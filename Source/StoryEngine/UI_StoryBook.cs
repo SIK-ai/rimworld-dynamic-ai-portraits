@@ -24,6 +24,10 @@ namespace AIPortraits.StoryEngine
         private List<ContentElement> elements = new List<ContentElement>();
         private Dictionary<string, Texture2D> loadedTextures = new Dictionary<string, Texture2D>();
 
+        private string translatedTitle;
+        private string translatedOpenFolder;
+        private string translatedReloadStory;
+
         public override Vector2 InitialSize { get { return new Vector2(850f, 650f); } }
 
         public UI_StoryBook()
@@ -31,6 +35,10 @@ namespace AIPortraits.StoryEngine
             this.doCloseX = true;
             this.forcePause = false;
             this.absorbInputAroundWindow = false;
+
+            translatedTitle = "AIPortraits.StoryBook.Title".Translate();
+            translatedOpenFolder = "AIPortraits.StoryBook.OpenFolder".Translate();
+            translatedReloadStory = "AIPortraits.StoryBook.ReloadStory".Translate();
             
             string docsDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             storyDir = Path.Combine(docsDir, "RimWorld Portraits", "Storybooks");
@@ -49,7 +57,7 @@ namespace AIPortraits.StoryEngine
             
             if (!Directory.Exists(storyDir))
             {
-                rawStoryText = "No stories generated yet. Enable the Story Engine in Mod Settings and wait for a day to pass.";
+                rawStoryText = "AIPortraits.StoryBook.NoStories".Translate();
                 elements.Add(new ContentElement { isImage = false, text = rawStoryText });
                 return;
             }
@@ -145,7 +153,7 @@ namespace AIPortraits.StoryEngine
         public override void DoWindowContents(Rect inRect)
         {
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), "Colony Storybook");
+            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 40f), translatedTitle);
             Text.Font = GameFont.Small;
 
             Rect outRect = new Rect(inRect.x, inRect.y + 50f, inRect.width, inRect.height - 100f);
@@ -218,7 +226,7 @@ namespace AIPortraits.StoryEngine
             // Footer actions
             Rect footerRect = new Rect(inRect.x, inRect.yMax - 40f, inRect.width, 30f);
             
-            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, 150f, 30f), "Open Folder"))
+            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, 150f, 30f), translatedOpenFolder))
             {
                 if (Directory.Exists(storyDir))
                 {
@@ -226,7 +234,7 @@ namespace AIPortraits.StoryEngine
                 }
             }
 
-            if (Widgets.ButtonText(new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f), "Reload Story"))
+            if (Widgets.ButtonText(new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f), translatedReloadStory))
             {
                 LoadLatestStory();
             }
