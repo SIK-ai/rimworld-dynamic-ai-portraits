@@ -20,6 +20,10 @@ namespace AIPortraits.StoryEngine
         private static HashSet<LogEntry> processedPlayLogIds = new HashSet<LogEntry>();
         private static HashSet<LogEntry> processedBattleLogIds = new HashSet<LogEntry>();
         private static HashSet<int> processedTaleIds = new HashSet<int>();
+
+        private static HashSet<LogEntry> tempBattleEntries = new HashSet<LogEntry>();
+        private static HashSet<int> tempTaleIds = new HashSet<int>();
+
         private static bool initialized = false;
 
         public static void Reset()
@@ -29,6 +33,10 @@ namespace AIPortraits.StoryEngine
             processedPlayLogIds.Clear();
             processedBattleLogIds.Clear();
             processedTaleIds.Clear();
+
+            tempBattleEntries.Clear();
+            tempTaleIds.Clear();
+
             initialized = false;
         }
 
@@ -98,15 +106,15 @@ namespace AIPortraits.StoryEngine
             if (Find.BattleLog != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentBattleEntries = new HashSet<LogEntry>();
+                tempBattleEntries.Clear();
                 foreach (var battle in Find.BattleLog.Battles)
                 {
                     foreach (var entry in battle.Entries)
                     {
-                        currentBattleEntries.Add(entry);
+                        tempBattleEntries.Add(entry);
                     }
                 }
-                processedBattleLogIds.IntersectWith(currentBattleEntries);
+                processedBattleLogIds.IntersectWith(tempBattleEntries);
 
                 foreach (var battle in Find.BattleLog.Battles)
                 {
@@ -124,8 +132,13 @@ namespace AIPortraits.StoryEngine
             if (Find.TaleManager != null)
             {
                 // Prune old entries to prevent memory leak
-                var currentTaleIds = new HashSet<int>(Find.TaleManager.AllTalesListForReading.Select(t => t.id));
-                processedTaleIds.IntersectWith(currentTaleIds);
+                tempTaleIds.Clear();
+                var allTales = Find.TaleManager.AllTalesListForReading;
+                for (int i = 0; i < allTales.Count; i++)
+                {
+                    tempTaleIds.Add(allTales[i].id);
+                }
+                processedTaleIds.IntersectWith(tempTaleIds);
 
                 foreach (var tale in Find.TaleManager.AllTalesListForReading)
                 {
