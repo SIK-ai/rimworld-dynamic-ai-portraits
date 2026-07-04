@@ -511,14 +511,22 @@ namespace AIPortraits
         [HarmonyPrefix]
         public static bool Prefix(Verse.PawnRenderNode_Apparel __instance, RimWorld.Apparel ___apparel)
         {
-            if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
+            try
             {
-                if (PromptCompiler.IsHeadgear(___apparel))
+                if (AsyncAIClient.isGeneratingRefPortrait && ___apparel != null)
                 {
-                    return false; // Skip appending draw requests!
+                    if (PromptCompiler.IsHeadgear(___apparel))
+                    {
+                        return false; // Skip appending draw requests!
+                    }
                 }
+                return true;
             }
-            return true;
+            catch (System.Exception ex)
+            {
+                Verse.Log.WarningOnce("[AIPortraits] Error in PawnRenderNode_Apparel Prefix: " + ex.Message, 9384726);
+                return true;
+            }
         }
     }
 }
