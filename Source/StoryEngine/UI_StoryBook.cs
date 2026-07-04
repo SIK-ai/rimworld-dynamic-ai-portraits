@@ -218,7 +218,9 @@ namespace AIPortraits.StoryEngine
             // Footer actions
             Rect footerRect = new Rect(inRect.x, inRect.yMax - 40f, inRect.width, 30f);
             
-            if (Widgets.ButtonText(new Rect(footerRect.x, footerRect.y, 150f, 30f), "Open Folder"))
+            Rect btnOpenFolder = new Rect(footerRect.x, footerRect.y, 150f, 30f);
+            TooltipHandler.TipRegion(btnOpenFolder, "Open the folder containing the generated storybook markdown files.");
+            if (Widgets.ButtonText(btnOpenFolder, "Open Folder"))
             {
                 if (Directory.Exists(storyDir))
                 {
@@ -226,7 +228,9 @@ namespace AIPortraits.StoryEngine
                 }
             }
 
-            if (Widgets.ButtonText(new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f), "Reload Story"))
+            Rect btnReload = new Rect(footerRect.x + 160f, footerRect.y, 150f, 30f);
+            TooltipHandler.TipRegion(btnReload, "Reload the latest story from disk.");
+            if (Widgets.ButtonText(btnReload, "Reload Story"))
             {
                 LoadLatestStory();
             }
