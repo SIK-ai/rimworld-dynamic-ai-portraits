@@ -22,15 +22,17 @@ namespace AIPortraits.StoryEngine
             if (AIPortraitsMod.settings == null || !AIPortraitsMod.settings.enableStoryEngine)
                 return;
 
+            int ticks = Find.TickManager.TicksGame;
+
             // Run once every 2000 ticks (~30 seconds of normal speed) to avoid heavy polling
-            if (Find.TickManager.TicksGame % 2000 == 0)
+            if (ticks % 2000 == 0)
             {
                 StoryLogTracker.PollNativeLogs();
                 StoryLogTracker.PollExternalLogs();
             }
 
             // Check if we should generate the story (e.g. at midnight)
-            if (Find.TickManager.TicksGame % 60000 == 0) // Once per in-game day (60k ticks)
+            if (ticks % 60000 == 0) // Once per in-game day (60k ticks)
             {
                 Map map = Find.CurrentMap;
                 if (map == null && Find.Maps.Count > 0) map = Find.Maps[0];
