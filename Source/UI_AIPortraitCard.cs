@@ -1320,9 +1320,15 @@ namespace AIPortraits
 
             if (entries.Count == 0)
             {
-                Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.55f, 0.55f, 0.55f);
-                Widgets.Label(scrollOuter, "No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.");
-                GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
+                try
+                {
+                    Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.55f, 0.55f, 0.55f);
+                    Widgets.Label(scrollOuter, "No saved portraits or videos yet.\nGenerate portraits and use the Gallery to see them here.");
+                }
+                finally
+                {
+                    GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
+                }
                 return;
             }
 
@@ -1427,11 +1433,8 @@ namespace AIPortraits
             }
 
             // Hover + tooltip
-            if (Mouse.IsOver(tile))
-            {
-                Widgets.DrawHighlight(tile);
-                TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
-            }
+            Widgets.DrawHighlightIfMouseover(tile);
+            TooltipHandler.TipRegion(tile, System.IO.Path.GetFileName(e.path));
 
             // Click
             if (Widgets.ButtonInvisible(tile))
