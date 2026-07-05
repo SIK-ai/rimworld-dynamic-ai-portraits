@@ -1634,6 +1634,10 @@ namespace AIPortraits
                     Log.Error("[Dynamic AI Portraits] Failed to update prompt text: " + ex.Message);
                 }
             }
+            if (selectedSavedPortrait == null)
+            {
+                TooltipHandler.TipRegion(btnSavePrompt, "Select a saved portrait first.");
+            }
             GUI.enabled = true;
 
             // Generate Button
@@ -1647,6 +1651,10 @@ namespace AIPortraits
             if (Widgets.ButtonText(btnGenerate, genLabel))
             {
                 AIPortraitsManager.TriggerCustomGeneration(selectedPawn, customPromptBuffer);
+            }
+            if (isGenRunning)
+            {
+                TooltipHandler.TipRegion(btnGenerate, "A portrait is currently being generated for this pawn. Please wait for it to finish.");
             }
             GUI.enabled = true;
             vibeCurY += 33f;
@@ -1784,9 +1792,15 @@ namespace AIPortraits
                 SeedPromptEngBuffer();
                 SoundDefOf.Click.PlayOneShotOnCamera(null);
             }
-            Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(new Rect(newRow.x + 6f, newRow.y, newRow.width - 6f, 30f), "+ New prompt (no base image)");
-            Text.Anchor = TextAnchor.UpperLeft;
+            try
+            {
+                Text.Anchor = TextAnchor.MiddleLeft;
+                Widgets.Label(new Rect(newRow.x + 6f, newRow.y, newRow.width - 6f, 30f), "+ New prompt (no base image)");
+            }
+            finally
+            {
+                Text.Anchor = TextAnchor.UpperLeft;
+            }
             ly += 34f;
 
             for (int i = 0; i < cachedSavedPortraits.Count; i++)
@@ -1998,6 +2012,10 @@ namespace AIPortraits
                 {
                     Log.Error("[Dynamic AI Portraits] Failed to save prompt text: " + ex.Message);
                 }
+            }
+            if (!canSave)
+            {
+                TooltipHandler.TipRegion(bSave, "Select a saved portrait first.");
             }
             GUI.enabled = true;
             ry += 38f;
