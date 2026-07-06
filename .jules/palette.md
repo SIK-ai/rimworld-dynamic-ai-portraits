@@ -1,3 +1,5 @@
-## 2024-05-26 - Missing Hover States on Custom UI Elements
-**Learning:** RimWorld's `Widgets.ButtonInvisible` is excellent for making custom UI areas interactive (like image thumbnails), but it provides zero visual feedback by default, leaving users unaware they can click.
-**Action:** Whenever using `Widgets.ButtonInvisible`, always pair it with a manual hover check using `Mouse.IsOver(rect)` and a visual change, such as `Widgets.DrawHighlight(rect)` or a background color adjustment, to ensure discoverability.
+## 2024-05-24 - Add tooltips to disabled buttons in ModSettings
+
+**Learning:** When disabling an interactive element or button (`GUI.enabled = false`), it is a recommended UX practice to add an unconditional `TooltipHandler.TipRegion` to the corresponding `Rect` to explain the reason the element is disabled, reducing user confusion.
+
+**Action:** Consistently add `TooltipHandler.TipRegion` explanations to disabled buttons, especially in complex UIs like ModSettings where the reason for being disabled (e.g. no item selected, process already running) might not be immediately obvious.
