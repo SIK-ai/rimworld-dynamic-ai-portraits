@@ -100,7 +100,7 @@ namespace AIPortraits
                 string diskKey = AIPortraitsManager.GetActiveKey(pawn);
                 string videoPath = System.IO.Path.Combine(CacheManager.GetCacheDirectory(), diskKey + ".mp4");
 
-                if (System.IO.File.Exists(videoPath))
+                if (AIPortraitsManager.CachedFileExists(videoPath))
                 {
                     // Background-remove portrait/bodyshot clips once (offline u2netp). "special"
                     // is skipped inside EnsureMatted so its scenic background is kept. Until the

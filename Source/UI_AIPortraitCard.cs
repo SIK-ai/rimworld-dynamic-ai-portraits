@@ -74,8 +74,52 @@ namespace AIPortraits
         // paths the user has deleted.
         private static Dictionary<PawnFramingKey, string> activeKeyCache    = new Dictionary<PawnFramingKey, string>();
         private static HashSet<string>            knownMissingFiles = new HashSet<string>();
+
+        // Use a thread-safe approach with a lock, because background threads (like async generation)
+        // may call SaveToCache while the main thread renders OnGUI.
+        private static readonly object cacheLock = new object();
+        private static Dictionary<string, bool> cachedFileExists = new Dictionary<string, bool>();
+
         private static int                        lastWorldId       = -1;
         private static string                     lastWorldIdString = "global";
+
+        public static void SetCachedFileExists(string path, bool exists)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            lock (cacheLock)
+            {
+                cachedFileExists[path] = exists;
+            }
+        }
+
+        public static bool CachedFileExists(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+
+            lock (cacheLock)
+            {
+                bool exists;
+                if (cachedFileExists.TryGetValue(path, out exists))
+                {
+                    // Negative caching issue fix: If the cache says false, DO NOT trust it.
+                    // Externally generated files (like u2netp offline background-removed .mp4s)
+                    // might have just finished on another process. Re-check the filesystem.
+                    if (!exists)
+                    {
+                        exists = System.IO.File.Exists(path);
+                        if (exists)
+                        {
+                            cachedFileExists[path] = true;
+                        }
+                    }
+                    return exists;
+                }
+
+                exists = System.IO.File.Exists(path);
+                cachedFileExists[path] = exists;
+                return exists;
+            }
+        }
 
         public static void ClearAllCaches()
         {
@@ -94,6 +138,7 @@ namespace AIPortraits
             stateCache.Clear();
             activeKeyCache.Clear();
             knownMissingFiles.Clear();
+            lock (cacheLock) { cachedFileExists.Clear(); }
             videoStatus.Clear();
             videoError.Clear();
             VideoPlaybackManager.StopPlayback();
@@ -145,7 +190,7 @@ namespace AIPortraits
             if (AIPortraitsMod.settings == null || AIPortraitsMod.settings.activePortraits == null) return null;
             string key = GetActiveKeyForFraming(pawn, framing);
             string path;
-            if (AIPortraitsMod.settings.activePortraits.TryGetValue(key, out path) && !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+            if (AIPortraitsMod.settings.activePortraits.TryGetValue(key, out path) && !string.IsNullOrEmpty(path) && CachedFileExists(path))
             {
                 return path;
             }
@@ -156,7 +201,7 @@ namespace AIPortraits
                 if (Find.World != null && Find.World.info != null)
                     worldId = Find.World.info.persistentRandomValue.ToString();
                 string legacyKey = worldId + "_" + pawn.ThingID;
-                if (AIPortraitsMod.settings.activePortraits.TryGetValue(legacyKey, out path) && !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+                if (AIPortraitsMod.settings.activePortraits.TryGetValue(legacyKey, out path) && !string.IsNullOrEmpty(path) && CachedFileExists(path))
                 {
                     return path;
                 }
@@ -186,7 +231,7 @@ namespace AIPortraits
         {
             if (pawn == null) return null;
             string path = GetActivePortraitPath(pawn, framing);
-            if (!string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+            if (!string.IsNullOrEmpty(path) && CachedFileExists(path))
             {
                 try { return System.IO.File.ReadAllBytes(path); }
                 catch (Exception ex)
@@ -198,7 +243,7 @@ namespace AIPortraits
             if (framing != "portrait")
             {
                 string fallbackPath = GetActivePortraitPath(pawn, "portrait");
-                if (!string.IsNullOrEmpty(fallbackPath) && System.IO.File.Exists(fallbackPath))
+                if (!string.IsNullOrEmpty(fallbackPath) && CachedFileExists(fallbackPath))
                 {
                     try { return System.IO.File.ReadAllBytes(fallbackPath); }
                     catch { }
@@ -326,7 +371,7 @@ namespace AIPortraits
                 // knownMissingFiles is cleared whenever a portrait is re-saved or world changes.
                 if (!knownMissingFiles.Contains(lockedPath))
                 {
-                    if (System.IO.File.Exists(lockedPath))
+                    if (CachedFileExists(lockedPath))
                     {
                         try
                         {
@@ -341,6 +386,8 @@ namespace AIPortraits
                         catch (Exception ex)
                         {
                             Log.Error("[Dynamic AI Portraits] Failed to load locked portrait from " + lockedPath + ": " + ex.Message);
+                            SetCachedFileExists(lockedPath, false);
+                            knownMissingFiles.Add(lockedPath);
                         }
                     }
                     else
@@ -469,6 +516,7 @@ namespace AIPortraits
             {
                 string diskPath = CacheManager.GetFilePath(diskKey);
                 if (System.IO.File.Exists(diskPath)) System.IO.File.Delete(diskPath);
+                SetCachedFileExists(diskPath, false);
             }
             catch (Exception ex) { Log.Warning("[Dynamic AI Portraits] Could not clear disk cache: " + ex.Message); }
 
@@ -477,6 +525,7 @@ namespace AIPortraits
             {
                 string videoPath = System.IO.Path.Combine(CacheManager.GetCacheDirectory(), diskKey + ".mp4");
                 if (System.IO.File.Exists(videoPath)) System.IO.File.Delete(videoPath);
+                SetCachedFileExists(videoPath, false);
             }
             catch (Exception ex) { Log.Warning("[Dynamic AI Portraits] Could not clear video cache: " + ex.Message); }
 
@@ -636,6 +685,8 @@ namespace AIPortraits
                         AIPortraitsMod.settings.activePortraits[activeKey] = savedPath;
                         AIPortraitsMod.Instance.WriteSettings();
 
+                        SetCachedFileExists(savedPath, true);
+
                         string lockedCacheKey = pawnKey + LockedSuffix;
                         Texture2D oldLocked;
                         if (loadedTextures.TryGetValue(lockedCacheKey, out oldLocked))
@@ -760,6 +811,8 @@ namespace AIPortraits
                         AIPortraitsMod.settings.activePortraits[activeKey] = savedPath;
                         AIPortraitsMod.Instance.WriteSettings();
 
+                        SetCachedFileExists(savedPath, true);
+
                         string lockedCacheKey = pawnKey + LockedSuffix;
                         Texture2D oldLocked;
                         if (loadedTextures.TryGetValue(lockedCacheKey, out oldLocked))
@@ -787,6 +840,7 @@ namespace AIPortraits
             }
             // Clear "known missing" set — the file may have been regenerated/restored
             knownMissingFiles.Clear();
+            lock (cacheLock) { cachedFileExists.Clear(); }
             PortraitsCache.SetDirty(pawn);
         }
 

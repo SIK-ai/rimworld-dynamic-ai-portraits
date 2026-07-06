@@ -26,7 +26,7 @@ namespace AIPortraits
         public static bool IsCached(string stateHash)
         {
             if (string.IsNullOrEmpty(stateHash)) return false;
-            return File.Exists(GetFilePath(stateHash));
+            return AIPortraitsManager.CachedFileExists(GetFilePath(stateHash));
         }
 
         public static Texture2D LoadFromCache(string stateHash)
@@ -51,7 +51,9 @@ namespace AIPortraits
         {
             try
             {
-                File.WriteAllBytes(GetFilePath(stateHash), bytes);
+                string path = GetFilePath(stateHash);
+                File.WriteAllBytes(path, bytes);
+                AIPortraitsManager.SetCachedFileExists(path, true);
             }
             catch (Exception ex)
             {
@@ -151,6 +153,7 @@ namespace AIPortraits
                 string path = Path.Combine(dir, file);
 
                 File.WriteAllBytes(path, bytes);
+                AIPortraitsManager.SetCachedFileExists(path, true);
                 Log.Message("[Dynamic AI Portraits] Portrait saved to: " + path);
                 return path;
             }

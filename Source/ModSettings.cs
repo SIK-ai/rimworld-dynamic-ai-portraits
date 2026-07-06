@@ -1250,7 +1250,7 @@ namespace AIPortraits
             // Highlight dynamic button if NO active portrait is locked
             string activeKey = AIPortraitsManager.GetActiveKey(selectedPawn);
             string activePathForCheck = AIPortraitsManager.GetActivePortraitPath(selectedPawn, currentFraming);
-            bool hasLocked = !string.IsNullOrEmpty(activePathForCheck) && File.Exists(activePathForCheck);
+            bool hasLocked = !string.IsNullOrEmpty(activePathForCheck) && AIPortraitsManager.CachedFileExists(activePathForCheck);
             if (!hasLocked)
             {
                 GUI.color = new Color(0.5f, 0.9f, 1f);
