@@ -1,0 +1,3 @@
+## 2024-10-24 - Unconditional Tooltips and Hover Highlights
+**Learning:** In RimWorld UI development, `TooltipHandler.TipRegion` should be called unconditionally every frame rather than being wrapped in `Mouse.IsOver` checks. The handler natively manages its own hover delays and screen rect tracking. Additionally, `Widgets.DrawHighlightIfMouseover` is the standard Ludeon approach to applying hover highlights to UI elements concisely.
+**Action:** Replaced a conditional `Mouse.IsOver` block that managed both highlighting and tooltips on gallery tiles with an unconditional `TooltipHandler.TipRegion` and `Widgets.DrawHighlightIfMouseover`.
